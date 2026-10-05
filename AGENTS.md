@@ -75,6 +75,7 @@ Sanity-backed pages do not need the database until the Payload migration lands.
 - Public pages are styled with CSS modules on the shared tokens in `src/components/site/site.module.css`. MUI and Tailwind remain only as a legacy layer (`src/theme.ts`, `src/styles/globals.css`). For design work, reviews, and the design system, see [skills/site-design/SKILL.md](skills/site-design/SKILL.md).
 - Sanity schema and query workflow, including the GraphQL quirks, is in [skills/sanity-graphql/SKILL.md](skills/sanity-graphql/SKILL.md).
 - Pages are server components using ISR (`revalidate = 600`). Keep data fetching on the server.
+- Handle a failure the caller recovers from (log and continue, fall back to a default) with `safePromise` or `safeSync` from [src/utils/safePromise.ts](src/utils/safePromise.ts): `const [err, value] = await safePromise(promise)`. Do not write `try`/`catch` for that. Let a failure the caller cannot handle throw.
 
 ## Where to look
 
