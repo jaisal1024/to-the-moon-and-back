@@ -90,12 +90,12 @@ Drafts enabled. `defaultSort: '-createdAt'`. The former `shot` document type no 
 
 ### `posts`
 
-| Field         | Type     | Notes                                                                                    |
-| ------------- | -------- | ---------------------------------------------------------------------------------------- |
-| `title`       | text     | Required                                                                                 |
-| `slug`        | text     | Unique, indexed, auto-filled from title                                                  |
-| `publishedAt` | date     | Required                                                                                 |
-| `body`        | richText | Lexical: h2/h3, bold, italic, inline code, link, and a `Code` block (`language`, `code`) |
+| Field         | Type     | Notes                                                                                           |
+| ------------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `title`       | text     | Required                                                                                        |
+| `slug`        | text     | Unique, indexed, auto-filled from title                                                         |
+| `publishedAt` | date     | Required                                                                                        |
+| `body`        | richText | Lexical: h2/h3, lists, bold, italic, inline code, link, and a `Code` block (`language`, `code`) |
 
 Drafts enabled.
 
