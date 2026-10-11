@@ -2,10 +2,10 @@
   "private": true,
   "scripts": {
     "analyze": "ANALYZE=true next build",
-    "build": "pnpm run generate && pnpm run migrate:if-configured && next build",
+    "build": "pnpm run generate && pnpm run migrate:if-configured && pnpm run backfill:require && next build",
     "dev": "concurrently \"pnpm run dev:next\" \"pnpm run dev:generate\"",
     "dev:next": "next dev -p 3333",
-    "dev-local": "docker compose up -d --wait db && pnpm run migrate && pnpm run dev",
+    "dev-local": "docker compose up -d --wait db && pnpm run migrate && pnpm run seed && pnpm run dev",
     "dev-local:down": "docker compose down",
     "dev:generate": "pnpm run generate --watch",
     "format": "prettier --write . --ignore-path .gitignore",
@@ -38,7 +38,9 @@
     "migrate:create": "payload migrate:create",
     "migrate:if-configured": "if [ -n \"$DATABASE_URL\" ]; then payload migrate; else echo 'DATABASE_URL not set, skipping payload migrate'; fi",
     "backfill": "payload run scripts/backfill.ts --",
-    "migrate:sanity": "payload run scripts/migrate-from-sanity.ts --"
+    "backfill:require": "if [ \"$VERCEL_ENV\" = production ]; then pnpm run backfill --require 20261229_000000_sanity_photos 20261229_000100_sanity_content; fi",
+    "migrate:sanity": "payload run scripts/migrate-from-sanity.ts --",
+    "seed": "payload run scripts/seed.ts --"
   },
   "dependencies": {
     "@apollo/client": "^4.3.1",
@@ -51,7 +53,6 @@
     "@opentelemetry/sdk-logs": "^3.1.0",
     "@sanity/client": "^8.9.0",
     "@sanity/code-input": "^7.3.9",
-    "@sanity/image-url": "^2.1.1",
     "@sanity/preview-url-secret": "^4.1.5",
     "@sanity/ui": "^4.3.0",
     "@sanity/vision": "^6.18.0",
