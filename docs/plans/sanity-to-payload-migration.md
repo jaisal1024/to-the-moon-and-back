@@ -107,7 +107,7 @@ Keep Sanity running. Nothing user-visible changes in this phase.
 - `title` (text, required), `slug` (text, unique, indexed, auto-filled from title via a `beforeValidate` hook), `description` (text), `date` (date), `location` (text), `photos` (array of `{ title: text, photo: upload → media, required }`).
 - `Shot` stops being a top-level type. The array row is the shot.
 - `versions: { drafts: true }` so publishing is explicit.
-- Hooks: `afterChange` and `afterDelete` call `revalidatePath('/')`, `revalidatePath('/collections/[slug]')` for the old and new slug, and `revalidatePath('/blog')` is not needed here. Guard with `if (!context.skipRevalidate)` so the migration script can bulk-load without revalidating.
+- Hooks: `afterChange` and `afterDelete` call `revalidatePath('/', 'layout')`, which refreshes every page. The first plan listed `/` and `/collections/[slug]`; that misses `/about`, which also lists collections, and the "next collection" row on every other collection page, so the hooks revalidate the whole site instead. `revalidatePath('/blog')` is not needed here. Guard with `if (!context.skipRevalidate)` so the migration script can bulk-load without revalidating.
 - `defaultSort: '-createdAt'` to match today's homepage ordering on `_createdAt`.
 
 `src/collections/Posts.ts` (slug `posts`, admin title `Blog Posts`)
