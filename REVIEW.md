@@ -14,7 +14,7 @@ This is a personal photography site with one maintainer. The rubric is sized to 
    - `src/app/api/**`: `docs/data-flow.md` and section 6 of this file;
    - `src/app/about/slots/**`: the slot machine section of `docs/components.md` and the rules at the top of `engine.ts`;
    - `.github/workflows/**`, `release-please-config.json`, `vercel.json`, `scripts/auto_merge_release.sh`: `RELEASING.md`;
-   - anything that is part of the Payload migration: `docs/plans/sanity-to-payload-migration.md` and `docs/architecture/payload-cms.md`.
+   - anything that is part of the Payload migration: `docs/plans/sanity-to-payload-migration.md` and `docs/architecture.md`.
 2. Find the decision the change touches under `docs/plans/`. A change that contradicts a recorded decision without amending the document is a finding, however good the code.
 3. Read the whole changed file and the callers and callees of every changed symbol, not only the hunks.
 4. Take the checks the PR's CI already ran as given (section 2, "Do not report"). Spend the review on what no automated check sees.
