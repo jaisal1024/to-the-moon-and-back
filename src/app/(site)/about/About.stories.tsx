@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { withSitePage } from '../../../.storybook/decorators';
-import { PHOTOS } from '../../../.storybook/fixtures';
+import { withSitePage } from '../../../../.storybook/decorators';
+import { PHOTOS } from '../../../../.storybook/fixtures';
 import About from './About';
 
 const meta = {
