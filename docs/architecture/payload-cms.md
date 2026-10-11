@@ -122,7 +122,7 @@ listCollectionSlugs(); // generateStaticParams
 listPosts() / getPostBySlug(slug) / listPostSlugs();
 ```
 
-Server components call these directly. There is no client-side data fetching: the NavBar receives its collection list as a prop from the server-rendered `Layout`. Return types come from `src/payload-types.ts`, regenerated with `pnpm run generate` (no database connection required).
+Server components call these directly. There is no client-side data fetching: the NavBar receives its collection list as a prop from the server-rendered `Layout`. Return types come from `src/payload-types.ts`, regenerated with `pnpm run payload:types` (no database connection required).
 
 Payload's REST and GraphQL endpoints under `/api/*` exist because the admin UI uses them. App code does not.
 
@@ -164,7 +164,7 @@ pnpm run build
   → next build               # SSG; hits Neon for generateStaticParams
 ```
 
-Schema changes follow: edit `src/collections/*` → `pnpm run generate` → `pnpm run migrate:create` → commit the migration. Production never uses Payload's `push` mode.
+Schema changes follow: edit `src/collections/*` → `pnpm run payload:types` → `pnpm run migrate:create` → commit the migration. Production never uses Payload's `push` mode.
 
 Deployment is unchanged: merge to `main` triggers a Vercel build. Payload connects with the plain `pg` driver via `@payloadcms/db-postgres`; nothing Neon-specific is in the code. The Neon Vercel integration injects `DATABASE_URL` (pooled) per Vercel environment: Production points at the Neon `production` branch, Preview at `development`. CI does not use Neon: each job runs a `postgres:18` service container and points `DATABASE_URL` at it. Locally and in Claude Code cloud sessions, `pnpm run dev-local` starts a `postgres:18` container from `docker-compose.yml` (the newest major Neon supports) and then the dev server.
 
