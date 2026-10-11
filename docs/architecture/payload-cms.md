@@ -126,7 +126,7 @@ listCollectionSlugs(); // generateStaticParams
 listPosts() / getPostBySlug(slug) / listPostSlugs();
 ```
 
-Server components call these directly. There is no client-side data fetching: the NavBar receives its collection list as a prop from the server-rendered `Layout`. Return types come from `src/payload-types.ts`, regenerated with `pnpm run generate` (no database connection required).
+Server components call these directly. There is no client-side data fetching: the NavBar receives its collection list as a prop from the server-rendered `Layout`. Return types come from `src/payload-types.ts`, regenerated with `pnpm run payload:types` (no database connection required).
 
 Payload's REST and GraphQL endpoints under `/api/*` exist because the admin UI uses them. App code does not.
 
@@ -170,7 +170,7 @@ pnpm run build
   → next build               # SSG; hits Neon for generateStaticParams
 ```
 
-Schema changes follow: edit `src/collections/*` → `pnpm run generate` → `pnpm run migrate:create` → commit the migration. Production never uses Payload's `push` mode.
+Schema changes follow: edit `src/collections/*` → `pnpm run payload:types` → `pnpm run migrate:create` → commit the migration. Production never uses Payload's `push` mode.
 
 Data changes are separate from schema changes: they are backfills in `src/backfills`, recorded in the read-only `backfills` collection. The `backfills` job in `deploy-release.yml` runs them by calling `POST /api/backfills` after a deploy until they are done. See `src/backfills/README.md`.
 
