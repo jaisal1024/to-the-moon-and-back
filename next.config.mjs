@@ -1,21 +1,16 @@
 import bundleAnalyzer from '@next/bundle-analyzer';
 import { withPayload } from '@payloadcms/next/withPayload';
 
+import { blobImageConfig } from './src/config/blobImages.mjs';
+
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
 });
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        // Payload media stored in Vercel Blob.
-        protocol: 'https',
-        hostname: '*.public.blob.vercel-storage.com',
-      },
-    ],
-  },
+  // Payload media: this environment's Blob store, or the local emulator. See src/config/blobImages.mjs.
+  images: blobImageConfig(process.env),
   reactStrictMode: true,
   reactCompiler: true,
   experimental: {
