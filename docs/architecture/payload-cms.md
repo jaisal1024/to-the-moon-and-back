@@ -73,7 +73,7 @@ Defined in `src/collections/` and registered in `payload.config.ts`.
 | `url`, `width`, `height`, `mimeType` | auto | Set by Payload on upload                                                |
 | `sizes`                              | auto | `thumbnail` 400w, `card` 800w, `large` 1600w, `xl` 2400w, `fit: inside` |
 
-Public read, admin-only write. Files live in Vercel Blob.
+Files are public and served straight from Vercel Blob. Media documents are readable only through the Local API or by a signed-in admin, so anonymous REST and GraphQL reads return 403. Writes are admin-only.
 
 ### `collections`
 
