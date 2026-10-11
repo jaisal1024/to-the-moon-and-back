@@ -1,11 +1,12 @@
 import { revalidatePath } from 'next/cache';
+import { env } from 'src/env.schema';
+import { safeCompare } from 'src/utils/safeCompare';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   try {
-    const secret = req.headers.get('secret');
-    if (secret !== process.env.SANITY_WEBHOOK_SECRET) {
+    if (!safeCompare(req.headers.get('secret'), env.REVALIDATE_SECRET)) {
       console.warn('Invalid token');
       return new Response(JSON.stringify({ message: 'Invalid token' }), {
         status: 401,
