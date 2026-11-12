@@ -73,3 +73,15 @@ test('a single portrait collection still shows its photo', () => {
   expect(screen.getByText('1 / 1')).toBeInTheDocument();
   expect(screen.getByAltText('Men walking between palms')).toBeInTheDocument();
 });
+
+test('gives a photo with a stored placeholder a blurred preview, and leaves the others plain', () => {
+  const blurDataURL = 'data:image/webp;base64,UklGRhIAAABXRUJQVlA4';
+  render(
+    <Collection title="Nica 1" photos={[{ ...photo(1, L, 'With preview'), blurDataURL }, photo(2, L, 'Without')]} />,
+  );
+
+  const withPreview = screen.getByAltText('With preview');
+  expect(withPreview.style.backgroundImage).toContain('data:image/svg+xml');
+  expect(decodeURIComponent(withPreview.style.backgroundImage)).toContain(blurDataURL);
+  expect(screen.getByAltText('Without').style.backgroundImage).toBe('');
+});
