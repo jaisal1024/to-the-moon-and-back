@@ -27,6 +27,7 @@ Personal photography portfolio and blog for Jaisal Friedman. Next.js App Router,
 | `pnpm run type-check`        | `tsc --noEmit`                                                                                |
 | `pnpm run test`              | Vitest unit tests (`*.test.tsx` under `src/`)                                                 |
 | `pnpm run test:e2e`          | Playwright against a dev server (`e2e/`)                                                      |
+| `pnpm run storybook`         | Storybook on http://localhost:6006: every shell part and page component with fixture data     |
 | `pnpm run knip`              | Unused files, exports, and dependencies                                                       |
 
 ## Environment

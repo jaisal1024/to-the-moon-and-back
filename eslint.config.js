@@ -5,6 +5,7 @@
 const { fixupConfigRules, fixupPluginRules } = require('@eslint/compat');
 const nextConfig = require('eslint-config-next');
 const simpleImportSort = require('eslint-plugin-simple-import-sort');
+const storybook = require('eslint-plugin-storybook');
 const unusedImports = require('eslint-plugin-unused-imports');
 const tseslint = require('typescript-eslint');
 
@@ -48,8 +49,20 @@ module.exports = [
     },
   },
 
+  // Storybook: story-file rules, and lint the .storybook config directory (dot-directories are skipped by default).
+  ...storybook.configs['flat/recommended'],
+
   // Project-specific ignores.
   {
-    ignores: ['.claude/**', '.cursor/**', 'dist/**', 'src/gql/**', 'playwright-report/**', 'test-results/**'],
+    ignores: [
+      '!.storybook',
+      'storybook-static/**',
+      '.claude/**',
+      '.cursor/**',
+      'dist/**',
+      'src/gql/**',
+      'playwright-report/**',
+      'test-results/**',
+    ],
   },
 ];
