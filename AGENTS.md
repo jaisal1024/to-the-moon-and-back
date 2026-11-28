@@ -60,6 +60,7 @@ Sanity-backed pages do not need the database until the Payload migration lands.
 - `pre-commit` runs lint-staged (ESLint `--fix` on staged TS). `pre-push` runs lint, type-check, and tests. Both bootstrap their own toolchain, see Toolchain above.
 - CI (`.github/workflows/ci.yml`) runs build, `check`, and Playwright. It uses the Sanity `development` dataset.
 - Deploys happen from release tags, not from every merge. See [RELEASING.md](RELEASING.md).
+- Marking a PR ready for review, or adding the `needs_review` label, starts an automated review against [REVIEW.md](REVIEW.md). It posts one `COMMENT` review with a verdict and never approves or merges. See [docs/plans/pr-review-routine.md](docs/plans/pr-review-routine.md).
 
 ## Code conventions
 
