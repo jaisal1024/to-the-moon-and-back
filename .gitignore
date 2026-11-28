@@ -63,3 +63,7 @@ test-results/**
 playwright-report/**
 .playwright-cli/**
 .env.local
+
+# storybook
+/storybook-static
+debug-storybook.log

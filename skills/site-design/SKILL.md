@@ -27,10 +27,22 @@ Read [DESIGN.md](../../DESIGN.md) first. Its named rules are deliberate choices 
 1. **Resolve the target** to a route and its source files before anything else. A single section reviewed closely beats a whole page at a glance.
 2. **Load the playbook** for the command from the table below. With no command, treat the request as general design work and pick the closest playbook; ask once if two fit.
 3. **Read [reference/craft-floor.md](reference/craft-floor.md) immediately before any UI edit**, including small refinements. Skip it for review-only commands (`audit`, `critique`).
-4. **Look at the result.** Run `pnpm run dev` (http://localhost:3333) and inspect the page with the browser tools or [playwright-cli](../playwright-cli/SKILL.md) at 390x844 and 1440x900, in light and dark theme. Batch the checks: fix what one look shows before looking again.
+4. **Look at the result.** Start with Storybook (below) for a component or page in isolation, then confirm on the real site with `pnpm run dev` (http://localhost:3333). Inspect with the browser tools or [playwright-cli](../playwright-cli/SKILL.md) at 390x844 and 1440x900, in light and dark theme. Batch the checks: fix what one look shows before looking again.
 5. **Finish** with `pnpm run check`.
 
 Refinement preserves. Keep the site's identity, behaviour, copy and everything outside the named scope. If the concept itself is wrong, say so and stop rather than smuggling in a redesign.
+
+## Storybook
+
+`pnpm run storybook` serves every shell part and page component at http://localhost:6006 with fixture data, so nothing depends on the CMS. Stories sit next to their component as `*.stories.tsx`; config, decorators and photo fixtures are in `.storybook/`.
+
+- **Design System / Foundations:** colour tokens, type scale, pill and links, the photo frame; each shown on paper and in a night section.
+- **Shell:** `TopBar` (on paper, on night, over a photo) and `SiteFooter`.
+- **Pages:** `Home`, `Collection`, `BlogIndex`, `Post`, `About`, `NotFound`, with empty, single-item and long-content states.
+
+The toolbar switches light and dark theme and the three review viewports (390, 720, 1440). The Accessibility panel runs axe on the current story; use it as part of `audit` and `critique` evidence. To open one story without the Storybook UI, for screenshots or scripted checks, use `http://localhost:6006/iframe.html?id=<story-id>&viewMode=story&globals=theme:dark`.
+
+When a change adds a state a component can be in (empty, long title, missing photo), add a story for it. Stories show components with fixture data; scroll-driven motion and real CMS content still need the dev server.
 
 ## Commands
 
