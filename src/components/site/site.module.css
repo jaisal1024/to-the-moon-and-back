@@ -171,6 +171,17 @@
   transform: translateY(calc(-100% - var(--pad) * 2));
 }
 
+/* keyboard focus brings the bar back, so focus never lands on a link that is off screen */
+.bar:has(:focus-visible) {
+  transform: none;
+}
+
+/* white, like the rest of the bar: the difference blend then keeps the ring legible on paper, black and photos */
+.bar a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
 .bar > * {
   pointer-events: auto;
 }

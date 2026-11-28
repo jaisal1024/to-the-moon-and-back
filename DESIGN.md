@@ -198,7 +198,7 @@ Counter, title and a right-hand cell, with hairlines above and below and generou
 
 ### Top bar
 
-Fixed at `--pad` from the edges, label size, white under a difference blend. The current section and hovered links invert to a white pill with black text. It slides away while scrolling down and returns on scroll up (0.35s).
+Fixed at `--pad` from the edges, label size, white under a difference blend. The current section and hovered links invert to a white pill with black text. It slides away while scrolling down and returns on scroll up (0.35s). Keyboard focus also brings it back, so focus never lands on a hidden link. Its focus ring is the standard 2px outline at a 4px offset, but white rather than Cyanotype Blue, so the difference blend keeps it legible on any ground.
 
 ### Footer
 
