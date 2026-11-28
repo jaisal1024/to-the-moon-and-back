@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.6.0...v1.6.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **nav:** keep the top bar on screen while it has keyboard focus ([#68](https://github.com/jaisal1024/to-the-moon-and-back/issues/68)) ([7c37742](https://github.com/jaisal1024/to-the-moon-and-back/commit/7c37742a58422c36a03088681261ae3e1ce43acb))
+
 ## [1.6.0](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.5.0...v1.6.0) (2026-11-12)
 
 
