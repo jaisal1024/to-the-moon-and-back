@@ -15,10 +15,10 @@ Personal photography portfolio and blog for Jaisal Friedman. Next.js App Router,
 
 ## Commands
 
-| Command                     | What it does                                                                                  |
-| --------------------------- | --------------------------------------------------------------------------------------------- |
+| Command                      | What it does                                                                                  |
+| ---------------------------- | --------------------------------------------------------------------------------------------- |
 | `pnpm run dev`               | Next dev server on http://localhost:3333 plus GraphQL codegen in watch mode                   |
-| `pnpm run dev-local`         | Starts the local Postgres container (`docker compose up -d --wait db`), then `pnpm run dev`    |
+| `pnpm run dev-local`         | Starts the local Postgres container (`docker compose up -d --wait db`), then `pnpm run dev`   |
 | `pnpm run dev-local:down`    | Stops the container. Data persists in the `db-data` volume; `docker compose down -v` wipes it |
 | `pnpm run generate`          | GraphQL codegen into `src/gql/` (gitignored). Needs `NEXT_PUBLIC_SANITY_GRAPHQL_SCHEMA_URL`   |
 | `pnpm run build`             | `generate` then `next build`                                                                  |
@@ -63,7 +63,7 @@ Sanity-backed pages do not need the database until the Payload migration lands.
 ## Code conventions
 
 - Prettier formatting, `simple-import-sort` import order, no unused imports. `pnpm run lint:fix` handles all three.
-- MUI for components and typography, Tailwind for layout and spacing. Semantic color tokens live in `src/styles/globals.css`; see [skills/ui-ux-mui-tailwind/SKILL.md](skills/ui-ux-mui-tailwind/SKILL.md).
+- Public pages are styled with CSS modules on the shared tokens in `src/components/site/site.module.css`. MUI and Tailwind remain only as a legacy layer (`src/theme.ts`, `src/styles/globals.css`). For design work, reviews, and the design system, see [skills/site-design/SKILL.md](skills/site-design/SKILL.md).
 - Sanity schema and query workflow, including the GraphQL quirks, is in [skills/sanity-graphql/SKILL.md](skills/sanity-graphql/SKILL.md).
 - Pages are server components using ISR (`revalidate = 600`). Keep data fetching on the server.
 
@@ -72,6 +72,7 @@ Sanity-backed pages do not need the database until the Payload migration lands.
 - [docs/README.md](docs/README.md) indexes architecture, data flow, components, and development docs.
 - [docs/plans/](docs/plans/) holds implementation plans. [backlog/](backlog/) holds queued tasks in the format of `backlog/template.md`.
 - [skills/](skills/) holds reusable workflows for agents.
+- [DESIGN.md](DESIGN.md) describes the visual system: tokens, type, layout, components, and the rules to keep.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
