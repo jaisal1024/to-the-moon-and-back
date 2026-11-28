@@ -12,6 +12,7 @@ This folder contains documentation for the **To the Moon and Back** project — 
 | [development.md](./development.md)                                             | Setup guide, dev server, GraphQL workflow, ISR testing, **CI/CD caching**, and code quality commands                           |
 | [architecture/payload-cms.md](./architecture/payload-cms.md)                   | **Target** architecture after the Sanity → Payload migration: route groups, content model, data access, revalidation, env      |
 | [plans/sanity-to-payload-migration.md](./plans/sanity-to-payload-migration.md) | Phased plan to replace Sanity with Payload CMS on Neon Postgres (Vercel Marketplace) + Vercel Blob                             |
+| [plans/pr-review-routine.md](./plans/pr-review-routine.md)                     | Design of the Claude routine that reviews ready PRs against `REVIEW.md`                                                        |
 
 ## Quick Links
 
