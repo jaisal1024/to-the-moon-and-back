@@ -41,6 +41,11 @@
   color: var(--accent);
 }
 
+/* the pause control sits under the rotating lines, a step apart from them */
+.control {
+  margin-top: 0.7em;
+}
+
 .swap {
   display: inline-block;
   color: var(--accent);
@@ -325,5 +330,10 @@
 @media (prefers-reduced-motion: reduce) {
   .word {
     opacity: 1;
+  }
+
+  /* nothing rotates, so there is nothing to pause; hidden in CSS so the server HTML is right on first paint */
+  .control {
+    display: none;
   }
 }

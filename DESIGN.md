@@ -113,7 +113,7 @@ Paper and black carry almost everything. Colour is a single thread, used sparing
 - **Darkroom Paper** (#f9f4ec, `--paper` and `--cream`): the page in light theme, and the text colour inside night sections.
 - **Mat Black** (#000, `--ink`): photo mats, night sections, and text in light theme.
 - **Carbon** (#242424): the page in dark theme. Text becomes white.
-- **Muted** (`--muted`, text colour at 40% opacity; 45% in dark theme and night sections): captions, counters, dates and secondary links.
+- **Muted** (`--muted`, text colour at 55% opacity; 50% in dark theme and night sections): captions, counters, dates and secondary links. These are the lowest values that keep small text at 4.5:1 on each ground; do not lower them.
 - **Rule** (`--rule`, text colour at 14% to 18% opacity): the 1px hairlines between index rows.
 - **Pill ground** (`--pill-bg`, text colour at 6% to 12% opacity): the tint behind pills.
 
@@ -194,7 +194,7 @@ A Mat Black section with Darkroom Paper text and Night Blue as the accent. Used 
 
 ### Index row
 
-Counter, title and a right-hand cell, with hairlines above and below and generous vertical padding (clamp(22px, 3.4vw, 52px)). Hovering one row fades the other titles to 35% opacity, and a blue arrow takes the date's place. The numbers are deliberate: they are the book's plate and chapter numbers.
+Counter, title and a right-hand cell, with hairlines above and below and generous vertical padding (clamp(22px, 3.4vw, 52px)). On the blog index and about page, hovering one row fades the other titles to 35% opacity while the pointer is there, and a blue arrow takes the date's place. The home page's pinned index is different: its inactive titles stay dimmed at rest, so they sit at 55%, the lowest opacity that keeps them at 4.5:1 on paper; do not lower it. The numbers are deliberate: they are the book's plate and chapter numbers.
 
 ### Top bar
 

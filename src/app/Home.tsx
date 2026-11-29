@@ -3,8 +3,9 @@
 import { clsx } from 'clsx';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { type FocusEvent, useEffect, useRef, useState } from 'react';
 import shell from 'src/components/site/site.module.css';
+import { usePrefersReducedMotion } from 'src/utils/usePrefersReducedMotion';
 
 import styles from './home.module.css';
 
@@ -44,24 +45,43 @@ function Hero({ collections }: { collections: HomeCollection[] }) {
   const slides = collections.filter((c) => c.hero);
   const [index, setIndex] = useState(0);
   const [out, setOut] = useState(false);
+  // WCAG 2.2.2: anything that moves on its own for more than five seconds needs a way to pause it.
+  const [paused, setPaused] = useState(false);
+  // Only rotate, and only offer the control, when there is more than one slide and motion is allowed.
+  const reducedMotion = usePrefersReducedMotion();
+  const rotates = slides.length > 1 && !reducedMotion;
+  // Pointer or keyboard focus on a hero link holds the current slide, so a link never changes under the visitor.
+  // The Pause control is left out, so pressing Play takes effect at once.
+  const hold = useRef({ pointer: false, focus: false });
+  const held = () => hold.current.pointer || hold.current.focus;
+  const holdHandlers = {
+    onPointerEnter: () => (hold.current.pointer = true),
+    onPointerLeave: () => (hold.current.pointer = false),
+    onFocus: () => (hold.current.focus = true),
+    onBlur: (e: FocusEvent<HTMLElement>) => {
+      if (!e.currentTarget.contains(e.relatedTarget)) hold.current.focus = false;
+    },
+  };
 
   useEffect(() => {
-    if (slides.length < 2) return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (!rotates || paused) return;
     let swap: ReturnType<typeof setTimeout> | undefined;
     const interval = setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || held()) return;
       setOut(true);
       swap = setTimeout(() => {
-        setIndex((i) => (i + 1) % slides.length);
+        // Held during the fade: bring the same slide back instead of advancing.
+        if (!held()) setIndex((i) => (i + 1) % slides.length);
         setOut(false);
       }, 300);
     }, HERO_INTERVAL);
     return () => {
       clearInterval(interval);
       clearTimeout(swap);
+      // Stopped mid-fade (Pause, or reduced motion switched on): bring the text back rather than leave it hidden.
+      setOut(false);
     };
-  }, [slides.length]);
+  }, [rotates, paused, slides.length]);
 
   const current = slides[index];
 
@@ -71,7 +91,7 @@ function Hero({ collections }: { collections: HomeCollection[] }) {
         <>
           <div className={styles.lines}>
             <p>
-              <Link className={clsx(styles.swap, out && styles.out)} href={current.href}>
+              <Link className={clsx(styles.swap, out && styles.out)} href={current.href} {...holdHandlers}>
                 {current.title}
               </Link>
             </p>
@@ -85,8 +105,25 @@ function Hero({ collections }: { collections: HomeCollection[] }) {
                 <span className={clsx(styles.swap, out && styles.out)}>{current.date}</span>
               </p>
             )}
+            {rotates && (
+              <div className={styles.control}>
+                <button
+                  type="button"
+                  className={shell.toggle}
+                  aria-label={paused ? 'Play the collection slideshow' : 'Pause the collection slideshow'}
+                  onClick={() => setPaused((p) => !p)}
+                >
+                  {paused ? 'Play' : 'Pause'}
+                </button>
+              </div>
+            )}
           </div>
-          <Link className={clsx(shell.frame, styles.heroFrame)} href={current.href} aria-label={current.title}>
+          <Link
+            className={clsx(shell.frame, styles.heroFrame)}
+            href={current.href}
+            aria-label={current.title}
+            {...holdHandlers}
+          >
             <span className={shell.inner}>
               {slides.map((slide, i) => (
                 <Image

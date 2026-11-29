@@ -7,6 +7,7 @@ import posthog from 'posthog-js';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import shell from 'src/components/site/site.module.css';
 import { clamp } from 'src/utils/math';
+import { usePrefersReducedMotion } from 'src/utils/usePrefersReducedMotion';
 
 import styles from './about.module.css';
 import SlotMachine from './slots/SlotMachine';
@@ -32,34 +33,60 @@ function captureProfileLinkOpened(destination: 'counsel_health' | 'linkedin') {
   posthog.capture('profile_link_opened', { destination });
 }
 
-function Rotator({ items, delay, className }: { items: string[]; delay: number; className?: string }) {
+function Rotator({
+  items,
+  delay,
+  paused,
+  className,
+}: {
+  items: string[];
+  delay: number;
+  paused: boolean;
+  className?: string;
+}) {
   const [index, setIndex] = useState(0);
   const [out, setOut] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    // Paused, by the visitor or by reduced motion: the current word stays put.
+    if (paused) return;
+    // A pointer over the line holds the current word so it can be read.
+    const line = ref.current?.parentElement;
+    let held = false;
+    const hold = () => (held = true);
+    const release = () => (held = false);
+    line?.addEventListener('pointerenter', hold);
+    line?.addEventListener('pointerleave', release);
+
     let interval: ReturnType<typeof setInterval> | undefined;
     let swap: ReturnType<typeof setTimeout> | undefined;
     const start = setTimeout(() => {
       interval = setInterval(() => {
+        if (held || document.hidden) return;
         setOut(true);
-        swap = setTimeout(
-          () => {
-            setIndex((i) => (i + 1) % items.length);
-            setOut(false);
-          },
-          reduce ? 0 : 300,
-        );
+        swap = setTimeout(() => {
+          if (!held) setIndex((i) => (i + 1) % items.length);
+          setOut(false);
+        }, 300);
       }, 2400);
     }, delay);
     return () => {
       clearTimeout(start);
       clearInterval(interval);
       clearTimeout(swap);
+      // Stopped mid-fade: bring the word back rather than leave it hidden.
+      setOut(false);
+      line?.removeEventListener('pointerenter', hold);
+      line?.removeEventListener('pointerleave', release);
     };
-  }, [items.length, delay]);
+  }, [items.length, delay, paused]);
 
-  return <span className={clsx(styles.swap, className, out && styles.out)}>{items[index]}</span>;
+  return (
+    <span ref={ref} className={clsx(styles.swap, className, out && styles.out)}>
+      {items[index]}
+    </span>
+  );
 }
 
 // Each word is its own span so it can light up as the sentence scrolls into view.
@@ -81,6 +108,9 @@ function Words({ text }: { text: string }) {
 
 export default function About({ collections }: { collections: AboutCollection[] }) {
   const gradientId = useId();
+  // WCAG 2.2.2: the rotating words need a way to pause them. The control only appears when they rotate.
+  const [paused, setPaused] = useState(false);
+  const rotates = !usePrefersReducedMotion();
   const portraitRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLElement>(null);
   const threadRef = useRef<SVGPathElement>(null);
@@ -231,10 +261,10 @@ export default function About({ collections }: { collections: AboutCollection[] 
         <div className={styles.meta}>
           <div className={styles.lines}>
             <p>
-              I&apos;m a <Rotator items={ROLES} delay={0} />
+              I&apos;m a <Rotator items={ROLES} delay={0} paused={paused || !rotates} />
             </p>
             <p>
-              I love to <Rotator items={HOBBIES} delay={1200} className={styles.swap2} />
+              I love to <Rotator items={HOBBIES} delay={1200} paused={paused || !rotates} className={styles.swap2} />
             </p>
             <p>
               I currently work at{' '}
@@ -247,6 +277,18 @@ export default function About({ collections }: { collections: AboutCollection[] 
                 Counsel Health
               </a>
             </p>
+            {rotates && (
+              <div className={styles.control}>
+                <button
+                  type="button"
+                  className={shell.toggle}
+                  aria-label={paused ? 'Play the rotating words' : 'Pause the rotating words'}
+                  onClick={() => setPaused((p) => !p)}
+                >
+                  {paused ? 'Play' : 'Pause'}
+                </button>
+              </div>
+            )}
           </div>
           <div ref={portraitRef} className={clsx(shell.frame, styles.portrait)}>
             <div className={shell.inner}>

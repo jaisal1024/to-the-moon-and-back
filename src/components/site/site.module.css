@@ -8,7 +8,8 @@
   --ink: #000;
   --text: #000;
   --cream: #f9f4ec;
-  --muted: rgba(0, 0, 0, 0.4);
+  /* muted alphas are the lowest that keep small text at 4.5:1 or better on their own ground */
+  --muted: rgba(0, 0, 0, 0.55);
   --rule: rgba(0, 0, 0, 0.14);
   --pill-bg: rgba(0, 0, 0, 0.06);
   --accent: #1d3db8;
@@ -40,7 +41,7 @@
 :global([data-theme='dark']) .site {
   --paper: #242424;
   --text: #fff;
-  --muted: rgba(255, 255, 255, 0.45);
+  --muted: rgba(255, 255, 255, 0.5);
   --rule: rgba(255, 255, 255, 0.16);
   --pill-bg: rgba(255, 255, 255, 0.08);
   --accent: #8da2ff;
@@ -102,6 +103,28 @@
   color: var(--muted);
 }
 
+/* a small text button in pill form, for page controls such as pausing a rotation */
+.toggle {
+  font: inherit;
+  font-size: var(--sm);
+  color: inherit;
+  background: var(--pill-bg);
+  border: 0;
+  border-radius: 0.42em;
+  padding: 0.32em 0.5em;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.toggle:hover {
+  color: var(--accent);
+}
+
+.toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
 .link {
   color: var(--muted);
   transition: color 0.2s ease;
@@ -143,7 +166,7 @@
 /* black sections: cream text and the lightened blue */
 .night {
   --accent: var(--night-accent);
-  --muted: rgba(249, 244, 236, 0.45);
+  --muted: rgba(249, 244, 236, 0.5);
   --rule: rgba(249, 244, 236, 0.18);
   --pill-bg: rgba(249, 244, 236, 0.12);
 
