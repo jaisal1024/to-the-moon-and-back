@@ -212,7 +212,8 @@
 @media (max-width: 720px) {
   .hero {
     min-height: 0;
-    grid-template-columns: 1fr;
+    /* minmax(0, 1fr), not 1fr: a plain 1fr column grows to its widest child, which pushed the photo off screen */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto;
   }
 
@@ -229,9 +230,11 @@
     grid-row: 2;
   }
 
+  /* sized for "Collections" to fill the line, so the heading sets on two lines and has to be allowed to wrap */
   .hero h1 {
     grid-row: 3;
     font-size: calc((100vw - 2 * var(--pad)) / 4.72);
+    white-space: normal;
   }
 
   .works {
