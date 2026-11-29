@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
 
 import About from './About';
 
@@ -49,4 +49,76 @@ test('lists collections in order with links', () => {
   expect(links.map((a) => a.getAttribute('href'))).toEqual(['/collections/cuba-a', '/collections/nica-1']);
   expect(screen.getByText('01')).toBeInTheDocument();
   expect(screen.getByText('Nica 1')).toBeInTheDocument();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+test('the roles rotate on their own', () => {
+  vi.useFakeTimers();
+  render(<About collections={[]} />);
+
+  expect(screen.getByText('engineering manager')).toBeInTheDocument();
+  act(() => vi.advanceTimersByTime(2400 + 300));
+  expect(screen.getByText('photographer')).toBeInTheDocument();
+});
+
+test('a pointer over the line holds the current role', () => {
+  vi.useFakeTimers();
+  render(<About collections={[]} />);
+  const role = screen.getByText('engineering manager');
+
+  fireEvent.pointerEnter(role.parentElement!);
+  act(() => vi.advanceTimersByTime(8000));
+  expect(screen.getByText('engineering manager')).toBeInTheDocument();
+
+  fireEvent.pointerLeave(role.parentElement!);
+  act(() => vi.advanceTimersByTime(2400 + 300));
+  expect(screen.getByText('photographer')).toBeInTheDocument();
+});
+
+test('the roles stay put under reduced motion', () => {
+  vi.useFakeTimers();
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string) => ({
+      matches: query.includes('reduce'),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })),
+  );
+  render(<About collections={[]} />);
+
+  act(() => vi.advanceTimersByTime(10000));
+  expect(screen.getByText('engineering manager')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /rotating words/ })).not.toBeInTheDocument();
+});
+
+test('the Pause control stops the rotating words and Play starts them again', () => {
+  vi.useFakeTimers();
+  render(<About collections={[]} />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Pause the rotating words' }));
+  act(() => vi.advanceTimersByTime(10000));
+  expect(screen.getByText('engineering manager')).toBeInTheDocument();
+  expect(screen.getByText('surf')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Play the rotating words' }));
+  act(() => vi.advanceTimersByTime(2400 + 300));
+  expect(screen.getByText('photographer')).toBeInTheDocument();
+});
+
+test('pressing Pause during a fade leaves the role visible', () => {
+  vi.useFakeTimers();
+  render(<About collections={[]} />);
+  const role = screen.getByText('engineering manager');
+
+  act(() => vi.advanceTimersByTime(2400 + 100));
+  expect(role.className).toMatch(/(^|[\s_])out(_|\s|$)/);
+  fireEvent.click(screen.getByRole('button', { name: 'Pause the rotating words' }));
+  act(() => vi.advanceTimersByTime(10000));
+  expect(role.className).not.toMatch(/(^|[\s_])out(_|\s|$)/);
 });

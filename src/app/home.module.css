@@ -29,6 +29,11 @@
   color: var(--accent-2);
 }
 
+/* the pause control sits under the rotating lines, a step apart from them */
+.control {
+  margin-top: 0.7em;
+}
+
 .swap {
   display: inline-block;
   transition:
@@ -118,8 +123,9 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* inactive rows recede but stay readable: 0.55 is the floor for 4.5:1 on paper */
 .row .name {
-  opacity: 0.35;
+  opacity: 0.55;
   transition: opacity 0.3s ease;
 }
 
@@ -271,5 +277,10 @@
 @media (prefers-reduced-motion: reduce) {
   .head .name {
     opacity: 1;
+  }
+
+  /* nothing rotates, so there is nothing to pause; hidden in CSS so the server HTML is right on first paint */
+  .control {
+    display: none;
   }
 }
