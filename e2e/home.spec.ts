@@ -59,3 +59,18 @@ test('top bar steps aside while scrolling down and returns on scroll up', async 
   await page.evaluate(() => window.scrollBy(0, -400));
   await expect(bar).toBeInViewport();
 });
+
+test('the home hero fits a phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const heading = page.getByTestId('collections-heading');
+  await expect(heading).toBeVisible();
+
+  // The page clips horizontal overflow, so check the hero's parts against the screen edge directly.
+  const hero = page.locator('section', { has: heading });
+  for (const part of [heading, hero.locator(':scope > a').first()]) {
+    const box = await part.boundingBox();
+    expect(box, 'hero part is rendered').not.toBeNull();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+  }
+});
