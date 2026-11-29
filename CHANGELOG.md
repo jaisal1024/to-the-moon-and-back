@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.2](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.6.1...v1.6.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **a11y:** meet AA contrast for muted text and let visitors pause rotation ([#72](https://github.com/jaisal1024/to-the-moon-and-back/issues/72)) ([a3436c4](https://github.com/jaisal1024/to-the-moon-and-back/commit/a3436c45d7b7dd6e7f20928b1ec6b2816f4b8a29))
+* **home:** keep the hero on screen on phones ([#73](https://github.com/jaisal1024/to-the-moon-and-back/issues/73)) ([5746245](https://github.com/jaisal1024/to-the-moon-and-back/commit/5746245a689a16591d0d7af1917234ef8df92ebc))
+
 ## [1.6.1](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.6.0...v1.6.1) (2026-11-28)
 
 
