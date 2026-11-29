@@ -59,6 +59,8 @@ jobs:
             ${{ runner.os }}-nextjs-${{ hashFiles('pnpm-lock.yaml') }}-
       - run: pnpm run build
       - run: pnpm run check
+      # Lint and type-check cover the story files; this catches stories and Storybook config that fail to bundle.
+      - run: pnpm run build-storybook
 
   test-e2e:
     timeout-minutes: 15
