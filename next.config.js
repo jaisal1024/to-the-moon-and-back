@@ -20,6 +20,7 @@ const nextConfig = {
     'styled-components',
   ],
   reactStrictMode: true,
+  reactCompiler: true,
   modularizeImports: {
     '@mui/icons-material': {
       transform: '@mui/icons-material/{{member}}',
