@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { withSitePage } from '../../../../.storybook/decorators';
+import { withSitePage } from '../../../../../.storybook/decorators';
 import type { RichBlock } from '../richText';
 import Post from './Post';
 
