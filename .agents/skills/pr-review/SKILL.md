@@ -59,16 +59,16 @@ Follow `REVIEW.md` from section 1 through section 8, reading the code in the PR 
 
 Apply the guide for each area as the standard the code is held to:
 
-| The diff touches                                      | What sets the standard                                                          |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------- |
-| pages, layouts, components, CSS modules               | `docs/components.md`, `skills/ui-ux-mui-tailwind/SKILL.md`                      |
-| `src/queries/**`, `src/sanity/**`, `apollo-client.ts` | `docs/data-flow.md`, `skills/sanity-graphql/SKILL.md`                           |
-| `src/app/api/**`                                      | `REVIEW.md` section 6                                                           |
-| `src/app/about/slots/**`                              | `docs/components.md` "Slot machine", the rules at the top of `engine.ts`        |
-| workflows, release configuration, `vercel.json`       | `RELEASING.md`, `REVIEW.md` section 4 "Releases stay gated"                     |
-| Next.js APIs anywhere                                 | `node_modules/next/dist/docs/` in the PR worktree, for the installed version    |
-| the Payload migration                                 | `docs/plans/sanity-to-payload-migration.md`, `docs/architecture/payload-cms.md` |
-| tests                                                 | `REVIEW.md` section 7                                                           |
+| The diff touches                                      | What sets the standard                                                       |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------- |
+| pages, layouts, components, CSS modules               | `docs/components.md`, `skills/ui-ux-mui-tailwind/SKILL.md`                   |
+| `src/queries/**`, `src/sanity/**`, `apollo-client.ts` | `docs/data-flow.md`, `skills/sanity-graphql/SKILL.md`                        |
+| `src/app/api/**`                                      | `REVIEW.md` section 6                                                        |
+| `src/app/about/slots/**`                              | `docs/components.md` "Slot machine", the rules at the top of `engine.ts`     |
+| workflows, release configuration, `vercel.json`       | `RELEASING.md`, `REVIEW.md` section 4 "Releases stay gated"                  |
+| Next.js APIs anywhere                                 | `node_modules/next/dist/docs/` in the PR worktree, for the installed version |
+| the Payload migration                                 | `docs/plans/sanity-to-payload-migration.md`, `docs/architecture.md`          |
+| tests                                                 | `REVIEW.md` section 7                                                        |
 
 Where a skill under `skills/` contradicts `AGENTS.md`, `AGENTS.md` wins (`REVIEW.md`, "Known non-issues").
 
