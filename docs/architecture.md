@@ -67,11 +67,12 @@ Defined in `src/collections/` and registered in `payload.config.ts`.
 
 ### `media` (upload collection)
 
-| Field                                | Type | Notes                                                                   |
-| ------------------------------------ | ---- | ----------------------------------------------------------------------- |
-| `alt`                                | text | Required                                                                |
-| `url`, `width`, `height`, `mimeType` | auto | Set by Payload on upload                                                |
-| `sizes`                              | auto | `thumbnail` 400w, `card` 800w, `large` 1600w, `xl` 2400w, `fit: inside` |
+| Field                                | Type | Notes                                                                                                         |
+| ------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------- |
+| `alt`                                | text | Required                                                                                                      |
+| `url`, `width`, `height`, `mimeType` | auto | Set by Payload on upload                                                                                      |
+| `sizes`                              | auto | `thumbnail` 400w, `card` 800w, `large` 1600w, `xl` 2400w, `fit: inside`                                       |
+| `blurDataUrl`                        | text | Hidden. A 16px WebP data URL set by `generateBlurPlaceholder` on upload; null when sharp cannot read the file |
 
 Files live in Vercel Blob and are public. Media documents are readable by signed-in admins and the site's Local API reads; anonymous REST/GraphQL listing is blocked so photos attached to unpublished drafts cannot be enumerated. Replacing or deleting a photo revalidates the site layout. Admin-only write.
 
@@ -148,7 +149,7 @@ Hooks honor `context.skipRevalidate` so bulk imports do not trigger thousands of
 
 ## Images
 
-1. Author uploads an original to `media`. Payload stores it in Vercel Blob and generates the four sizes with sharp.
+1. Author uploads an original to `media`. Payload stores it in Vercel Blob and generates the four sizes with sharp, plus a 16px blur placeholder stored on the document.
 2. Pages call `mediaSource(media, size)` and pass the blob URL plus intrinsic `width`/`height` to their components as plain props; the components render them with `next/image` and a `sizes` hint so it can serve smaller variants.
 3. Vercel's image optimizer serves the final format and resolution. The Blob hostname is allowed in `next.config.mjs` `remotePatterns`. Files are served straight from Blob, not proxied through Payload's API.
 

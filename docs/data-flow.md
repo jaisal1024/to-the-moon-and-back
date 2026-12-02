@@ -73,7 +73,7 @@ Edit in /admin → Payload afterChange/afterDelete hook → revalidatePath(...) 
 ## Images
 
 1. An upload to `media` is stored in Vercel Blob. Locally and in CI that is the Blob emulator container; with no Blob token at all, Payload falls back to `./media` on disk.
-2. sharp generates `thumbnail` (400px), `card` (800px), `large` (1600px), and `xl` (2400px), keeping the aspect ratio and never upscaling.
+2. sharp generates `thumbnail` (400px), `card` (800px), `large` (1600px), and `xl` (2400px), keeping the aspect ratio and never upscaling. A `beforeChange` hook also stores a 16px WebP data URL in `blurDataUrl`; `mediaSource` returns it as `blurDataURL` and the components hand it to `next/image` as `placeholder="blur"`. Media uploaded before the field existed has none and loads without a preview.
 3. Pages call `mediaSource(media, size)` for the URL and intrinsic dimensions of a generated size, and pass them as plain props; the components render them with `next/image`, which handles format and responsive variants.
 
 ---
