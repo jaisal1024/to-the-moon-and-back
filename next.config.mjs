@@ -16,7 +16,6 @@ const nextConfig = {
       },
     ],
   },
-  transpilePackages: ['sanity', 'next-sanity', '@sanity/client', 'get-it', 'styled-components'],
   reactStrictMode: true,
   reactCompiler: true,
   experimental: {

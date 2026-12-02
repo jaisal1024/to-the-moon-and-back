@@ -5,13 +5,20 @@ test.describe('Revalidation API', () => {
     const response = await request.post('/api/revalidateRoute', {
       headers: { secret: 'wrong-secret', route: '/' },
     });
-    expect(response.ok()).toBe(false);
+    expect(response.status()).toBe(401);
+  });
+
+  test('revalidateRoute endpoint refuses a missing or empty secret', async ({ request }) => {
+    const missing = await request.post('/api/revalidateRoute', { headers: { route: '/' } });
+    expect(missing.status()).toBe(401);
+    const empty = await request.post('/api/revalidateRoute', { headers: { secret: '', route: '/' } });
+    expect(empty.status()).toBe(401);
   });
 
   test('revalidateRoute endpoint handles valid requests', async ({ request }) => {
     const response = await request.post('/api/revalidateRoute', {
       headers: {
-        secret: process.env.SANITY_WEBHOOK_SECRET || '',
+        secret: process.env.REVALIDATE_SECRET || '',
         route: '/',
       },
     });
@@ -19,13 +26,5 @@ test.describe('Revalidation API', () => {
     expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.message).toBe('Revalidated /');
-  });
-
-  test('revalidate (webhook) endpoint rejects invalid signatures', async ({ request }) => {
-    const response = await request.post('/api/revalidate', {
-      data: { type: 'collections', slug: 'test' },
-      headers: { 'x-sanity-signature': 'invalid' },
-    });
-    expect(response.ok()).toBe(false);
   });
 });

@@ -57,7 +57,8 @@ const options = new Command()
   .parse()
   .opts<{ dataset: string; dryRun: boolean }>();
 
-const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
+// Public Sanity project for this site; override with SANITY_PROJECT_ID.
+const projectId = process.env.SANITY_PROJECT_ID ?? '6qd0txmw';
 const { dataset, dryRun } = options;
 const token = process.env.SANITY_API_TOKEN;
 const API_VERSION = '2023-01-01';
@@ -144,7 +145,6 @@ async function upsert<T extends Upsertable>(
 }
 
 async function main() {
-  if (!projectId) throw new Error('Set NEXT_PUBLIC_SANITY_PROJECT_ID.');
   console.log(`Sanity ${projectId}/${dataset} -> Payload${dryRun ? ' (dry run, no writes)' : ''}`);
 
   const [collections, posts] = await Promise.all([
