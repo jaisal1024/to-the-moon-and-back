@@ -38,8 +38,9 @@ export default buildConfig({
   }),
   sharp,
   plugins: [
-    // Stores uploads in Vercel Blob when BLOB_READ_WRITE_TOKEN is set; otherwise
-    // Payload falls back to local disk (./media), which is what local dev uses.
+    // Stores uploads in Vercel Blob when BLOB_READ_WRITE_TOKEN is set; otherwise Payload
+    // falls back to local disk (./media). Local dev and CI set the emulator token from
+    // .env.example, so they exercise the Blob path too.
     vercelBlobStorage({
       token: env.BLOB_READ_WRITE_TOKEN,
       // Serve files straight from Blob instead of proxying every image through

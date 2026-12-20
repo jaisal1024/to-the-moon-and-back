@@ -142,9 +142,8 @@ neither the site nor the admin.
   to anonymous visitors, on pages and through `/api/*`.
 - Blog post bodies use the Lexical editor with headings, lists, links, and code
   blocks.
-- Uploads go from the browser straight to Vercel Blob (local disk under
-  `./media` when `BLOB_READ_WRITE_TOKEN` is unset). Each upload gets generated
-  sizes.
+- Uploads go from the browser straight to Vercel Blob (the Docker emulator
+  locally). Each upload gets generated sizes.
 
 ### Revalidation
 
