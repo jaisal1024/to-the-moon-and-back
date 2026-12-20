@@ -3,7 +3,7 @@ import 'src/styles/globals.css';
 import type { Decorator, Preview } from '@storybook/nextjs-vite';
 import { type ReactNode, useEffect } from 'react';
 
-// The site switches theme with data-theme on <html> (see src/app/Providers.tsx); the toolbar does the same here.
+// The site switches theme with data-theme on <html> (see src/app/(site)/Providers.tsx); the toolbar does the same here.
 function ThemeAttribute({ theme, children }: { theme: 'light' | 'dark'; children: ReactNode }) {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
