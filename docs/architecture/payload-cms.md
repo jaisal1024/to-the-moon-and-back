@@ -13,7 +13,7 @@ This document describes the architecture of the site **after** the Sanity → Pa
 | CMS            | **Payload CMS**                        | Content models, admin UI at `/admin`, Local API, drafts, hooks                                                                     |
 | Database       | **Neon Postgres** (Vercel Marketplace) | Content storage via `@payloadcms/db-postgres` (node-postgres `pg`); one Neon branch per environment, Postgres 18 in Docker locally |
 | Media storage  | **Vercel Blob**                        | Original photos and generated sizes via `@payloadcms/storage-vercel-blob`                                                          |
-| Image pipeline | **sharp** + `next/image`               | Payload generates responsive sizes at upload; Next optimizes on demand                                                             |
+| Image pipeline | **sharp** + `<img srcset>`             | Payload generates a WebP width ladder at upload; pages serve it directly, no Vercel Image Optimization                             |
 | Rich text      | **Lexical**                            | Blog post bodies with a custom `Code` block                                                                                        |
 | UI             | **MUI** + **Tailwind CSS**             | Unchanged                                                                                                                          |
 | Deployment     | **Vercel**                             | Single deployment serves site, admin, and Payload REST API                                                                         |
@@ -67,11 +67,11 @@ Defined in `src/collections/` and registered in `payload.config.ts`.
 
 ### `media` (upload collection)
 
-| Field                                | Type | Notes                                                                   |
-| ------------------------------------ | ---- | ----------------------------------------------------------------------- |
-| `alt`                                | text | Required                                                                |
-| `url`, `width`, `height`, `mimeType` | auto | Set by Payload on upload                                                |
-| `sizes`                              | auto | `thumbnail` 400w, `card` 800w, `large` 1600w, `xl` 2400w, `fit: inside` |
+| Field                                | Type | Notes                                                              |
+| ------------------------------------ | ---- | ------------------------------------------------------------------ |
+| `alt`                                | text | Required                                                           |
+| `url`, `width`, `height`, `mimeType` | auto | Set by Payload on upload                                           |
+| `sizes`                              | auto | WebP `w400` to `w2560`, `fit: inside`, see the image delivery plan |
 
 Public read, admin-only write. Files live in Vercel Blob.
 
@@ -147,9 +147,11 @@ Hooks honor `context.skipRevalidate` so bulk imports do not trigger thousands of
 
 ## Images
 
-1. Author uploads an original to `media`. Payload stores it in Vercel Blob and generates the four sizes with sharp.
-2. `NextImage` receives a `Media` document, picks a size (default `large`), and passes the blob URL plus intrinsic `width`/`height` to `next/image`.
-3. Vercel's image optimizer serves the final format and resolution. The blob hostname is allowed in `next.config.js` `remotePatterns`.
+1. Author uploads an original to `media`. Payload stores it in Vercel Blob and generates a seven-step WebP width ladder (400 to 2560, quality 75) with sharp.
+2. `mediaImage` turns a `Media` document into `src`, `srcSet` and intrinsic `width`/`height`. The `Photo` component renders them as a plain `<img srcset sizes>`, so the browser picks the width.
+3. Files are served straight from Blob through Vercel's CDN. `images.unoptimized` is on, so nothing goes through `/_next/image` and Hobby Image Optimization limits never apply.
+
+See [docs/plans/payload-image-delivery.md](../plans/payload-image-delivery.md) for why and how.
 
 Originals are retained, so sizes can be regenerated if the size set changes.
 
