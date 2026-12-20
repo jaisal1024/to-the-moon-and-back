@@ -38,3 +38,11 @@ test('the about page lists collections', async ({ page }) => {
   await page.goto('/about');
   await expect(page.locator('a[href^="/collections/"]').first()).toBeAttached();
 });
+
+test('photos ship a blur placeholder in the server HTML', async ({ request }) => {
+  // next/image inlines the stored placeholder, so a preview paints before the photo downloads.
+  for (const path of ['/', '/collections/seed-coast']) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).toContain('data:image/webp;base64,');
+  }
+});
