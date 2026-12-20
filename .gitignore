@@ -67,3 +67,6 @@ playwright-report/**
 # storybook
 /storybook-static
 debug-storybook.log
+
+# Payload local uploads (dev only; production uses Vercel Blob)
+/media
