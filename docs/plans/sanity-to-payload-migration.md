@@ -144,13 +144,13 @@ Delete `apollo-client.ts`, `codegen.ts`, `src/queries/`, `src/gql/`, `src/utils/
 
 ### Phase 4: Content migration script (1 day, plus verification)
 
-`scripts/migrate-from-sanity.ts`, run with `pnpm run tsx`. Idempotent: keys every created doc by the original Sanity `_id` stored in a hidden `sanityId` field on each collection, so re-runs update instead of duplicate.
+`scripts/migrate-from-sanity.ts`, run with `pnpm run migrate:sanity` (`payload run`, so the Payload config and env load the same way as the app). Idempotent: keys every created doc by the original Sanity `_id` stored in a hidden `sanityId` field on each collection, so re-runs update instead of duplicate.
 
-1. Read the Sanity export tarball (`data.ndjson` + `images/`). Do not hit the Sanity API during the run, so the script works after the project is deleted.
+1. Read published documents from Sanity's HTTP query API and download each referenced image from Sanity's CDN. The original plan read an export tarball so the script would outlive the Sanity project; the API replaced it because it needs no export step or Sanity CLI login and always reads current content. The cost is that the script needs the live project, so the final production run must happen before the project is deleted, inside the Phase 6 hold. The dataset is named explicitly on every run (`SANITY_DATASET` or `--dataset`) and has no default.
 2. **Assets.** For each `sanity.imageAsset`, upload the original file to Media via `payload.create({ collection: 'media', filePath, data: { alt, sanityId }, context: { skipRevalidate: true } })`. Payload generates the sizes. Build a `_ref → media.id` map.
 3. **Collections.** For each `collections` doc, map fields directly. `photos[]` rows resolve `photo.asset._ref` through the map and carry `title`. Set `_status: 'published'`, preserve `createdAt` from `_createdAt` (Payload allows overriding timestamps on create through the Local API).
-4. **Posts.** Convert Portable Text to Lexical JSON with a small purpose-built mapper rather than a generic HTML round trip, because the mark set is tiny: `normal/h2/h3` styles, `strong/em/code` marks, `link` markDefs, and the `codeBlock` custom type. Each `block` becomes a `paragraph` or `heading` node, marks become Lexical `format` bitmask flags, links become `link` nodes, and `codeBlock` becomes a `block` node with `blockType: 'code'`.
-5. **Verification.** After the run, print counts (assets, collections, posts, photos per collection) against the ndjson, and dump each post body as plain text from both representations and diff them. Spot check in `/admin`.
+4. **Posts.** Convert Portable Text to Lexical JSON with a small purpose-built mapper rather than a generic HTML round trip, because the mark set is tiny: `normal/h2/h3` styles, `strong/em/code` marks, `link` markDefs, and the `codeBlock` custom type. Each `block` becomes a `paragraph` or `heading` node, marks become Lexical `format` bitmask flags, links become `link` nodes, and `codeBlock` becomes a `block` node with `blockType: 'Code'`.
+5. **Verification.** After the run, print counts (assets, collections, posts, photos per collection) against the Sanity query results, and dump each post body as plain text from both representations and diff them. Spot check in `/admin`.
 
 Run order: development dataset → Neon `development` branch, iterate until the diff is clean, then production dataset → Neon `production` branch during the cutover freeze.
 
