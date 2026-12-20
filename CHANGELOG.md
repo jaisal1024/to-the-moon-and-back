@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.3](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.6.2...v1.6.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** patch all open Dependabot security alerts ([#78](https://github.com/jaisal1024/to-the-moon-and-back/issues/78)) ([9b65baf](https://github.com/jaisal1024/to-the-moon-and-back/commit/9b65baf60d57ac3d3fad56532a12d279258bf5ba))
+
 ## [1.6.2](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.6.1...v1.6.2) (2026-11-29)
 
 
