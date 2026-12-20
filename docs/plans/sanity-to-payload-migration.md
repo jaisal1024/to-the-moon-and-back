@@ -99,7 +99,7 @@ Keep Sanity running. Nothing user-visible changes in this phase.
 
 `src/collections/Media.ts`
 
-- Upload collection. Fields: `alt` (text, required). `imageSizes`: `thumbnail` 400w, `card` 800w, `large` 1600w, `xl` 2400w, all `fit: inside` so aspect ratio is preserved. Store width/height (Payload does this by default) so `next/image` gets intrinsic dimensions.
+- Upload collection. Fields: `alt` (text, required). `imageSizes`: `thumbnail` 400w, `card` 800w, `large` 1600w, `xl` 2400w, all `fit: inside` so aspect ratio is preserved. Superseded by [payload-image-delivery.md](./payload-image-delivery.md), which replaces these with a WebP width ladder served without Vercel Image Optimization. Store width/height (Payload does this by default) so `next/image` gets intrinsic dimensions.
 - Access: public read, admin-only write.
 
 `src/collections/Collections.ts` (slug `collections`, admin title `Collections`)
