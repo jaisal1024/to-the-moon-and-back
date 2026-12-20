@@ -15,7 +15,6 @@
     "src/utils/types.ts",
   ],
   "ignoreDependencies": [
-    "@graphql-typed-document-node/core", // imported only by generated, gitignored src/gql
     "@sanity/preview-url-secret",
     "@sanity/ui",
     "zod",
