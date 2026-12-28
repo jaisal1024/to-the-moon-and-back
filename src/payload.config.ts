@@ -1,3 +1,4 @@
+import type { EventEmitter } from 'node:events';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -7,10 +8,12 @@ import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob';
 import { buildConfig } from 'payload';
 import sharp from 'sharp';
 
+import { Backfills } from './collections/Backfills';
 import { Collections } from './collections/Collections';
 import { Media } from './collections/Media';
 import { Posts } from './collections/Posts';
 import { Users } from './collections/Users';
+import { logDroppedConnections } from './utils/logDroppedConnections';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -21,7 +24,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Collections, Posts],
+  collections: [Users, Media, Collections, Posts, Backfills],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -35,6 +38,7 @@ export default buildConfig({
     push: false,
     migrationDir: path.resolve(dirname, 'migrations'),
   }),
+  onInit: ({ db, logger }) => logDroppedConnections((db as unknown as { pool: EventEmitter }).pool, logger),
   sharp,
   plugins: [
     // Stores uploads in Vercel Blob when BLOB_READ_WRITE_TOKEN is set; otherwise

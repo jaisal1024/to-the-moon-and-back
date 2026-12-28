@@ -144,6 +144,17 @@ rendered without the nav and footer.
   - A wrong secret returns 401. A missing route returns 400.
   - Success returns 200 with "Revalidated <route>".
 
+### Backfills
+
+- One-off data changes in `src/backfills`, run on production by the `backfills` job
+  after each deploy.
+- The ledger is the read-only Backfills collection, under System in `/admin`.
+- `POST /api/backfills`: runs unfinished backfills for up to a minute, then reports the
+  ledger. Uses the header `secret` (matching `REVALIDATE_SECRET`).
+  - A wrong or missing secret, or no secret configured, returns 401.
+  - Success returns `{ done, failed, backfills }`.
+  - Once everything is done, it revalidates every page.
+
 ### Draft preview
 
 - `GET /api/preview?secret=…&slug=…`: checks the secret against the one stored

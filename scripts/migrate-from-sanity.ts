@@ -20,6 +20,7 @@ import path from 'node:path';
 import config from '@payload-config';
 import { Command, Option } from 'commander';
 import { getPayload, type Payload, type RequiredDataFromCollectionSlug } from 'payload';
+import { checkStorageTargets } from 'src/backfills/storageTargets';
 
 import {
   lexicalToPlainText,
@@ -27,7 +28,6 @@ import {
   portableTextToLexical,
   portableTextToPlainText,
 } from './lib/portableTextToLexical';
-import { checkStorageTargets } from './lib/storageTargets';
 
 type SanityAsset = { _id: string; url: string; originalFilename?: string; mimeType?: string };
 type SanityCollection = {

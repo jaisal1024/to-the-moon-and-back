@@ -71,6 +71,7 @@ export interface Config {
     media: Media;
     collections: Collection;
     posts: Post;
+    backfills: Backfill;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -82,6 +83,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     collections: CollectionsSelect<false> | CollectionsSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
+    backfills: BackfillsSelect<false> | BackfillsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -289,6 +291,38 @@ export interface Post {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * One-off data changes, run once each and in order. See src/backfills/README.md.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "backfills".
+ */
+export interface Backfill {
+  id: number;
+  name: string;
+  status: 'pending' | 'running' | 'succeeded' | 'skipped' | 'failed';
+  attempts: number;
+  error?: string | null;
+  skipReason?: string | null;
+  /**
+   * Where the next run continues.
+   */
+  cursor?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+  lockedUntil?: string | null;
+  runId?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -327,6 +361,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'posts';
         value: number | Post;
+      } | null)
+    | ({
+        relationTo: 'backfills';
+        value: number | Backfill;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -526,6 +564,24 @@ export interface PostsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "backfills_select".
+ */
+export interface BackfillsSelect<T extends boolean = true> {
+  name?: T;
+  status?: T;
+  attempts?: T;
+  error?: T;
+  skipReason?: T;
+  cursor?: T;
+  startedAt?: T;
+  finishedAt?: T;
+  lockedUntil?: T;
+  runId?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

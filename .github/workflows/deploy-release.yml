@@ -56,3 +56,30 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: vercel deploy --prod --yes --token "$VERCEL_TOKEN"
+
+  # Runs any pending backfills (src/backfills) on the new deployment. Each call works for under a
+  # minute and saves its place, so call until the ledger is finished. Rerun this job to retry.
+  backfills:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    steps:
+      - name: Run backfills
+        env:
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        shell: bash
+        run: |
+          if [ -z "$REVALIDATE_SECRET" ]; then
+            echo "::error::REVALIDATE_SECRET is not an Actions secret, so backfills cannot run."
+            exit 1
+          fi
+          # Logs are public, so print names and statuses but never error text.
+          while true; do
+            body=$(curl -sS --fail-with-body --max-time 75 --retry 3 -X POST \
+              -H "secret: $REVALIDATE_SECRET" https://www.jaisal.xyz/api/backfills) || { echo "::error::POST /api/backfills failed. See the Vercel logs."; exit 1; }
+            jq -r '.backfills[] | "\(.status)\t\(.name)"' <<< "$body"
+            if [ "$(jq -r .done <<< "$body")" = true ]; then exit 0; fi
+            if [ "$(jq -r .failed <<< "$body")" = true ]; then echo "::error::A backfill failed. The error is under Backfills in /admin."; exit 1; fi
+            sleep 5
+          done
