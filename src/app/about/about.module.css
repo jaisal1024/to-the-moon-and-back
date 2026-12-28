@@ -88,6 +88,14 @@
   z-index: 1;
 }
 
+/* Safari collapses a stretched grid item to 0x0 when only its aspect ratio gives it a size. */
+.w8,
+.w4,
+.w7,
+.w5 {
+  width: 100%;
+}
+
 .w8 {
   grid-column: span 8;
   aspect-ratio: 8 / 5;
