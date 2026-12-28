@@ -1,25 +1,19 @@
 'use client';
 
 import { clsx } from 'clsx';
-import Image from 'next/image';
 import Link from 'next/link';
 import { type FocusEvent, useEffect, useRef, useState } from 'react';
+import Photo, { type PhotoSource } from 'src/components/site/Photo';
 import shell from 'src/components/site/site.module.css';
 import { usePrefersReducedMotion } from 'src/utils/usePrefersReducedMotion';
 
 import styles from './home.module.css';
 
-export type HomePhoto = {
-  src: string;
+export type HomePhoto = PhotoSource & {
   alt: string;
   /** width / height */
   ratio: number;
-  /** Tiny inline preview shown while the photo loads. */
-  blurDataURL?: string;
 };
-
-const blur = (photo: HomePhoto) =>
-  photo.blurDataURL ? ({ placeholder: 'blur', blurDataURL: photo.blurDataURL } as const) : {};
 
 export type HomeCollection = {
   title: string;
@@ -131,15 +125,13 @@ function Hero({ collections }: { collections: HomeCollection[] }) {
           >
             <span className={shell.inner}>
               {slides.map((slide, i) => (
-                <Image
+                <Photo
                   key={slide.href}
                   className={clsx(styles.heroImg, i === index && styles.on)}
-                  src={slide.hero!.src}
+                  photo={slide.hero!}
                   alt={i === index ? slide.hero!.alt : ''}
-                  fill
-                  preload={i === 0}
+                  priority={i === 0}
                   sizes="(max-width: 720px) 92vw, 64vw"
-                  {...blur(slide.hero!)}
                 />
               ))}
             </span>
@@ -274,12 +266,10 @@ export default function Home({ collections }: { collections: HomeCollection[] })
                   >
                     <span className={shell.inner}>
                       {c.cover && (
-                        <Image
-                          src={c.cover.src}
+                        <Photo
+                          photo={c.cover}
                           alt={c.cover.alt}
-                          fill
                           sizes={portrait ? '(max-width: 720px) 92vw, 32vw' : '(max-width: 720px) 92vw, 64vw'}
-                          {...blur(c.cover)}
                         />
                       )}
                     </span>

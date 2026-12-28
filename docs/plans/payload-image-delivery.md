@@ -1,8 +1,15 @@
 # Plan: serve Payload images without Vercel Image Optimization
 
+Status: implemented across the Payload stack. The widths ship before the production import, so no photo needs regenerating. Differences from the plan:
+
+- Payload does not skip a size wider than the original. It converts the original at its own width, so several sizes can point at one file; `mediaImage` lists each width once.
+- `Photo` only has the fill mode, because every photo on the site fills a frame. It also draws the blur placeholder, which was added after this plan.
+- `Photo` does not call `ReactDOM.preload`. React already preloads an eager, high-priority `<img>` it renders on the server. The 404 photo is lazy, because Next renders not-found with every page and would preload it everywhere.
+- The site's own photos (the portrait, the about page grid and the 404 photo) moved out of `public/images` into the "Site photos" global, so they get the same sizes as every other photo and can be changed in `/admin`.
+
 ## Why
 
-The Hobby plan includes 300,000 Image Optimization cache reads per cycle. Every `next/image` request that goes through `/_next/image` counts as one, so usage grows with page views and cannot be tuned away with cache TTLs or fewer `deviceSizes`. In December 2026 the site reached 75% of the allowance. On Hobby, going over the limit does not bill: the optimizer starts refusing requests and images render broken until the cycle resets.
+The Hobby plan includes 300,000 Image Optimization cache reads per cycle. A request to `/_next/image` counts as one when Vercel answers it from its global cache; hits in a visitor's browser or a nearby region's cache are not counted. Usage still grows with traffic, and longer cache TTLs or fewer `deviceSizes` do not remove it. In December 2026 the site reached 75% of the allowance. On Hobby, going over the limit does not bill: the optimizer starts refusing requests and images render broken until the cycle resets.
 
 Today the photos come from Sanity's CDN, which resizes for free, so a custom `next/image` loader pointed at Sanity removes the problem. After the Payload migration the photos live in Vercel Blob, which only stores files. The current target architecture has Vercel's optimizer resize them on request, which brings the cost back.
 
@@ -83,9 +90,9 @@ Set `images.unoptimized: true` and drop the Blob `remotePatterns` entry. Any `ne
 
 ### 5. Existing uploads
 
-If this lands **before** the Sanity import runs on production, there is nothing to backfill: the import uploads every original through Payload, which generates the new ladder.
+Production has none: the Sanity import is a backfill (`src/backfills`) that uploads every original through Payload with these widths already in place.
 
-If it lands after, add `scripts/regenerate-media-sizes.ts` (commander, zod-validated env, `safePromise`, per the script conventions). It re-uploads each Media document's original through `payload.update` with `context: { skipRevalidate: true }`, then calls `revalidatePath` once at the end, then deletes the old size files from Blob.
+Changing the widths later needs a schema migration and a backfill that regenerates each photo from its original. Payload deletes a photo's old files as soon as it is updated, so that backfill has to keep the old ones until the pages using them have been refreshed.
 
 ## Where it lands
 
@@ -101,4 +108,4 @@ The cleanest option is one branch on top of the Payload stack (`jaisal/payload-s
 
 ## Until then
 
-Keep the Sanity site off the optimizer with a custom `loaderFile` that adds `w`, `q`, `auto=format` and `fit=max` to `cdn.sanity.io` URLs. That change is independent of this plan and goes away with the Sanity code at cutover.
+The live site keeps serving Sanity's photos through Vercel's optimizer until the stack ships. If usage nears the limit first, a custom `loaderFile` that adds `w`, `q`, `auto=format` and `fit=max` to `cdn.sanity.io` URLs takes them off it. That change is independent of this plan and would go away with the Sanity code.

@@ -41,7 +41,7 @@ export const Default: Story = {
       href: '/collections/qasr-al-hosn',
       location: 'Abu Dhabi, UAE',
       date: '2019-04-01',
-      cover: PHOTOS.arches.src,
+      cover: PHOTOS.arches,
     },
   },
 };

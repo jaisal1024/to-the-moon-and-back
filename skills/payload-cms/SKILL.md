@@ -29,7 +29,7 @@ Never enable `push` mode or edit generated files (`payload-types.ts`, `migration
 
 ## Media
 
-Pages call `mediaSource(media, size)` in `src/cms/media.ts` with a size (`w400` to `w2560`) and pass the resulting URL and dimensions to their components as plain props; it falls back to the original when a size was not generated.
+Pages call `mediaImage(media)` in `src/cms/media.ts` and pass its `src`, `srcSet`, and dimensions to their components as plain props, which render them with `Photo`; it falls back to the original when no size was generated. Changing the widths in `src/collections/Media.ts` needs a migration and a backfill that regenerates existing photos (`src/backfills/README.md`).
 
 ## Freshness
 

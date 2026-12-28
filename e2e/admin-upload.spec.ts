@@ -8,7 +8,7 @@ type MediaDoc = {
   url: string;
   thumbnailURL?: string | null;
   blurDataUrl?: string | null;
-  sizes: Record<string, { url?: string | null }>;
+  sizes: Record<string, { url?: string | null; width?: number | null; mimeType?: string | null }>;
 };
 
 test('admin upload goes browser to Blob storage and generates sizes', async ({ page }) => {
@@ -34,10 +34,14 @@ test('admin upload goes browser to Blob storage and generates sizes', async ({ p
   // With a Blob token set, files are served from Blob (the emulator locally and in
   // CI), not from Payload's own /api/media/file route.
   expect(doc.url).not.toContain('/api/media/file/');
-  for (const url of [doc.url, doc.thumbnailURL, doc.sizes.w400?.url, doc.sizes.w1600?.url]) {
+  for (const url of [doc.url, doc.thumbnailURL, doc.sizes.w400?.url, doc.sizes.w1600?.url, doc.sizes.w2560?.url]) {
     expect(url, 'stored URL').toBeTruthy();
     expect((await page.request.get(url!)).status(), url!).toBe(200);
   }
+
+  // Sizes are WebP, and one wider than the original keeps the original's width.
+  expect(doc.sizes.w1600).toMatchObject({ width: 1600, mimeType: 'image/webp' });
+  expect(doc.sizes.w2560).toMatchObject({ width: 1800, mimeType: 'image/webp' });
 
   // The blur placeholder is generated server-side even though the file went browser to Blob.
   expect(doc.blurDataUrl).toMatch(/^data:image\/webp;base64,/);

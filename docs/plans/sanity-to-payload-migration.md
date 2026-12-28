@@ -45,21 +45,21 @@ Previews get their own database branch, so their migrations never touch another 
 
 1. **Blob stores.** In Vercel, create two Blob stores. Connect one to Production only and the other to Preview only, so each environment gets its own `BLOB_READ_WRITE_TOKEN`.
 2. **Neon.** Install the Neon integration on the Vercel project. Point Production at the `production` branch, and enable a branch per preview deployment with `development` as the parent.
-3. **Secrets.** Add `PAYLOAD_SECRET` (a different value per environment) and `REVALIDATE_SECRET` in Vercel. Keep Vercel Deployment Protection on for Preview.
-4. **Load content, preview pair first.** From a shell that has only these variables (never your local `.env`; the script refuses emulator settings pointed at a remote database):
+3. **Secrets.** Add `PAYLOAD_SECRET` (a different value per environment, at least 32 characters) and `REVALIDATE_SECRET` in Vercel. Add the production `REVALIDATE_SECRET` as a GitHub Actions secret too, so the deploy can watch the backfills. Keep Vercel Deployment Protection on for Preview.
+4. **Preview content.** From a shell that has only these variables (never your local `.env`; the command refuses emulator settings pointed at a remote database):
 
    ```bash
    export DATABASE_URL='<Neon development branch URL>'
    export BLOB_READ_WRITE_TOKEN='<preview store token>'
    export PAYLOAD_SECRET='<any value; only used to boot Payload>'
    pnpm run migrate
-   SANITY_DATASET=development pnpm run migrate:sanity
+   pnpm run backfill
    ADMIN_EMAIL='<you>' ADMIN_PASSWORD='<password>' pnpm run create-admin
    ```
 
-5. **Load content, production pair.** Repeat step 4 with the Neon `production` branch URL, the production store token, and `SANITY_DATASET=production`. Create the admin here too: deployed sites reject public first-user signup, so the admin must exist before the first deploy.
-6. **Release.** Merge the stack and publish a release; production deploys from the release tag (see `RELEASING.md`). Then follow Phase 6.
-7. **After the 30-day hold.** Delete the Sanity project, `scripts/migrate-from-sanity.ts`, `src/backfills/sanity/`, and the `sanityId` fields (with a migration).
+5. **Release 1: load production.** Merge the stack up to and including the content backfills, and publish a release. The live site still reads Sanity while its servers copy the content into Payload. The release's `backfills` job goes green when everything has arrived; the ledger is under System in `/admin`. Create the production admin with `create-admin` as in step 4: deployed sites reject public first-user signup.
+6. **Release 2: switch.** Merge the rest and publish another release. Its build stops if the content is not loaded, so the two cannot go out as one. Edits made in Sanity after step 5 are not copied, so stop editing there, or re-import with `pnpm run migrate:sanity --dataset production`. Then follow Phase 6.
+7. **After the 30-day hold.** Delete the Sanity project, `scripts/migrate-from-sanity.ts`, the two Sanity backfills with `src/backfills/sanity/` (once every database has run them), and the `sanityId` fields (with a migration).
 
 Deviations from the plan below: the migration reads Sanity's public HTTP API instead of an export tarball; collection and photo edits revalidate the whole site layout because a collection shows on the homepage, the about page, its own page, and other collections' "next" row; the blog renders through a hand-written Lexical mapper instead of Payload's `RichText` component; each environment has its own Blob store; local development and CI use a Blob emulator container instead of local disk; and on Vercel, admins are created with `pnpm run create-admin` instead of the public first-user form.
 
@@ -70,7 +70,7 @@ Migrate to **Payload CMS** (MIT), embedded in this Next.js app, using **Neon Pos
 1. **Same repo, same deploy.** Payload mounts inside the Next App Router (`/admin` replaces `/studio`), so there is no second service to host, and Vercel stays the only deploy target. The other serious open source options (Strapi, Directus) are separate servers that need their own host.
 2. **No network hop for content.** Server components call Payload's Local API directly. That removes Apollo, GraphQL codegen, the hosted schema deploy step, and the four Sanity GraphQL quirks documented in the README (no sub-query limits, slug lookup via `allCollections`, `Shot` forced to be a document, hard `_type` renames).
 3. **Revalidation becomes in-process.** A collection `afterChange` hook calls `revalidatePath` in the same process. No webhooks, no ngrok, no signature parsing.
-4. **Images.** Payload generates responsive sizes with sharp at upload time and stores them in blob storage. `next/image` keeps doing on-demand optimization on top. This is the one area where Sanity's CDN was doing real work, so it is also the main place to verify quality before cutover.
+4. **Images.** Payload generates responsive sizes with sharp at upload time and stores them in blob storage. The site serves those files directly (see [payload-image-delivery.md](./payload-image-delivery.md)). This is the one area where Sanity's CDN was doing real work, so it is also the main place to verify quality before cutover.
 5. **Typed end to end.** `payload generate:types` replaces `graphql-codegen` and does not need a running database.
 
 Alternatives considered and rejected:

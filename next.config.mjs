@@ -1,16 +1,15 @@
 import bundleAnalyzer from '@next/bundle-analyzer';
 import { withPayload } from '@payloadcms/next/withPayload';
 
-import { blobImageConfig } from './src/config/blobImages.mjs';
-
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
 });
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Payload media: this environment's Blob store, or the local emulator. See src/config/blobImages.mjs.
-  images: blobImageConfig(process.env),
+  // Photos are resized once, at upload (docs/plans/payload-image-delivery.md). This keeps any
+  // next/image added later off Vercel's metered optimizer.
+  images: { unoptimized: true },
   reactStrictMode: true,
   reactCompiler: true,
   experimental: {

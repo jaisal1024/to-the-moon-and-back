@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import Image from 'next/image';
 
 import { withSite } from '../../../.storybook/decorators';
 import { PHOTOS } from '../../../.storybook/fixtures';
+import Photo from './Photo';
 import shell from './site.module.css';
 import TopBar from './TopBar';
 
@@ -41,7 +41,7 @@ export const OverPhoto: Story = {
       <div style={{ minHeight: '220vh' }}>
         <div className={shell.frame} style={{ height: '100vh' }}>
           <div className={shell.inner}>
-            <Image src={PHOTOS.surfer.src} alt="Surfer walking to the water" fill sizes="100vw" />
+            <Photo photo={PHOTOS.surfer} alt="Surfer walking to the water" sizes="100vw" />
           </div>
         </div>
         <Story />

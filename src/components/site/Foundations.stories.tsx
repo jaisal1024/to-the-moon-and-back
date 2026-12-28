@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { clsx } from 'clsx';
-import Image from 'next/image';
 
 import { withSite } from '../../../.storybook/decorators';
 import { PHOTOS } from '../../../.storybook/fixtures';
+import Photo from './Photo';
 import shell from './site.module.css';
 
 const meta = {
@@ -132,12 +132,12 @@ export const PhotoFrame: Story = {
     <section style={{ ...page, gridTemplateColumns: '3fr 2fr', alignItems: 'start' }}>
       <div className={shell.frame} style={{ aspectRatio: '8 / 5' }}>
         <div className={shell.inner}>
-          <Image src={PHOTOS.coast.src} alt="Coastline from above" fill sizes="60vw" />
+          <Photo photo={PHOTOS.coast} alt="Coastline from above" sizes="60vw" />
         </div>
       </div>
       <div className={clsx(shell.frame)} style={{ aspectRatio: '4 / 5' }}>
         <div className={shell.inner}>
-          <Image src={PHOTOS.arches.src} alt="Stone arches" fill sizes="40vw" />
+          <Photo photo={PHOTOS.arches} alt="Stone arches" sizes="40vw" />
         </div>
       </div>
     </section>

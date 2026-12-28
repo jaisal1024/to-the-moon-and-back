@@ -32,7 +32,7 @@ Pages never call Payload directly. They use the typed functions in `src/cms/`:
 | `listCollectionSlugs`            | `/collections/[id]` `generateStaticParams`                   |
 | `listPosts`                      | `/blog`                                                      |
 | `getPostBySlug`, `listPostSlugs` | `/blog/[slug]`                                               |
-| `mediaSource`                    | Pages, to pick a generated size and its dimensions           |
+| `mediaImage`                     | Pages, to get a photo's `src`, `srcSet`, and dimensions      |
 
 Each `page.tsx` maps the documents to the plain props its client component takes (`Home`, `About`, `Collection`, `BlogIndex`, `Post`), so the presentation knows nothing about the CMS.
 
@@ -73,8 +73,9 @@ Edit in /admin → Payload afterChange/afterDelete hook → revalidatePath(...) 
 ## Images
 
 1. An upload to `media` is stored in Vercel Blob. Locally and in CI that is the Blob emulator container; with no Blob token at all, Payload falls back to `./media` on disk.
-2. sharp generates seven WebP widths (`w400`, `w640`, `w960`, `w1280`, `w1600`, `w1920`, `w2560`), keeping the aspect ratio and never upscaling. A `beforeChange` hook also stores a 16px WebP data URL in `blurDataUrl`; `mediaSource` returns it as `blurDataURL` and the components hand it to `next/image` as `placeholder="blur"`. Media uploaded before the field existed has none and loads without a preview.
-3. Pages call `mediaSource(media, size)` for the URL and intrinsic dimensions of a generated size, and pass them as plain props; the components render them with `next/image`, which handles format and responsive variants.
+2. sharp generates seven WebP widths at quality 75: `w400`, `w640`, `w960`, `w1280`, `w1600`, `w1920`, and `w2560`, keeping the aspect ratio and never upscaling (a smaller original is converted at its own width). A `beforeChange` hook also stores a 16px WebP data URL in `blurDataUrl`; `mediaImage` returns it as `blurDataURL` and `Photo` shows it blurred until the photo loads. Media uploaded before the field existed has none and loads without a preview.
+3. Pages call `mediaImage(media)` and pass its `src`, `srcSet`, and original dimensions as plain props. The `Photo` component (`src/components/site/Photo.tsx`) renders a plain `<img>`, and the browser picks a width. Nothing goes through Vercel's image optimizer; see [the plan](./plans/payload-image-delivery.md) for why.
+4. The site's own photos (portrait, about page grid, 404) are slots in the "Site photos" global, read with `getSitePhotos()`. An empty slot leaves its photo out.
 
 ---
 

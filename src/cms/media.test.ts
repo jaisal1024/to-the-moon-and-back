@@ -1,7 +1,9 @@
 import type { Media } from 'src/payload-types';
 import { describe, expect, it } from 'vitest';
 
-import { mediaSource } from './media';
+import { mediaImage } from './media';
+
+const SKIPPED = { url: null, width: null, height: null, mimeType: null, filesize: null, filename: null };
 
 const media = (overrides: Partial<Media> = {}): Media =>
   ({
@@ -10,49 +12,55 @@ const media = (overrides: Partial<Media> = {}): Media =>
     url: 'https://blob.example/original.jpg',
     width: 6000,
     height: 3376,
+    // Out of order on purpose: the database decides the key order, not the ladder.
     sizes: {
-      w960: { url: 'https://blob.example/w960.webp', width: 960, height: 540 },
-      w1600: { url: 'https://blob.example/w1600.webp', width: 1600, height: 900 },
+      w1280: { url: 'https://blob.example/1280.webp', width: 1280, height: 720 },
+      w400: { url: 'https://blob.example/400.webp', width: 400, height: 225 },
     },
     updatedAt: '',
     createdAt: '',
     ...overrides,
   }) as Media;
 
-describe('mediaSource', () => {
-  it('uses the requested size', () => {
-    expect(mediaSource(media(), 'w960')).toEqual({
-      src: 'https://blob.example/w960.webp',
-      width: 960,
-      height: 540,
+describe('mediaImage', () => {
+  it('lists every size by width, falls back to the largest, and keeps the original dimensions', () => {
+    expect(mediaImage(media())).toEqual({
+      src: 'https://blob.example/1280.webp',
+      srcSet: 'https://blob.example/400.webp 400w, https://blob.example/1280.webp 1280w',
+      width: 6000,
+      height: 3376,
       alt: 'Two surfers',
     });
   });
 
-  it('defaults to 1600px', () => {
-    expect(mediaSource(media())?.src).toBe('https://blob.example/w1600.webp');
+  it('leaves out sizes Payload stored as nulls', () => {
+    const image = mediaImage(media({ sizes: { ...media().sizes, w2560: SKIPPED } }));
+    expect(image?.src).toBe('https://blob.example/1280.webp');
+    expect(image?.srcSet).not.toContain('null');
   });
 
-  it('falls back to the original when the size was not generated', () => {
-    expect(mediaSource(media(), 'w2560')).toMatchObject({ src: 'https://blob.example/original.jpg', width: 6000 });
+  it('lists a width once when a small original fills several sizes', () => {
+    const own = { url: 'https://blob.example/small.webp', width: 1000, height: 600 };
+    expect(mediaImage(media({ sizes: { w1280: own, w1600: own } }))?.srcSet).toBe(
+      'https://blob.example/small.webp 1000w',
+    );
   });
 
-  it('falls back to the original when Payload stored the skipped size as nulls', () => {
-    const skipped = { url: null, width: null, height: null, mimeType: null, filesize: null, filename: null };
-    const withSkipped = media();
-    withSkipped.sizes = { ...withSkipped.sizes, w2560: skipped };
-    expect(mediaSource(withSkipped, 'w2560')).toMatchObject({ src: 'https://blob.example/original.jpg', width: 6000 });
+  it('uses the original, without a srcSet, when no size was generated', () => {
+    const image = mediaImage(media({ sizes: { w400: SKIPPED } }));
+    expect(image?.src).toBe('https://blob.example/original.jpg');
+    expect(image?.srcSet).toBeUndefined();
   });
 
   it('returns null for unpopulated relations and missing media', () => {
-    expect(mediaSource(42)).toBeNull();
-    expect(mediaSource(null)).toBeNull();
-    expect(mediaSource(media({ url: null, sizes: {} }))).toBeNull();
+    expect(mediaImage(42)).toBeNull();
+    expect(mediaImage(null)).toBeNull();
+    expect(mediaImage(media({ url: null, sizes: {} }))).toBeNull();
   });
 
   it('passes the blur placeholder through when the media has one', () => {
     const blurDataUrl = 'data:image/webp;base64,AAAA';
-    expect(mediaSource(media({ blurDataUrl }), 'w960')?.blurDataURL).toBe(blurDataUrl);
-    expect(mediaSource(media({ blurDataUrl: null }), 'w960')?.blurDataURL).toBeUndefined();
+    expect(mediaImage(media({ blurDataUrl }))?.blurDataURL).toBe(blurDataUrl);
+    expect(mediaImage(media({ blurDataUrl: null }))?.blurDataURL).toBeUndefined();
   });
 });

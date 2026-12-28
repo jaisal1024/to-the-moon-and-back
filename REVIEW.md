@@ -155,7 +155,7 @@ The test for each is the next change, not this one. Ask what the most likely fol
 
 The site is static pages of large photographs. What makes it slow is images, client JavaScript, and work on scroll.
 
-- **Images** go through `next/image` with a URL from `urlForImage(...).width(n)`, real `width` and `height` or `fill` with a sized parent, and a `sizes` value that matches the layout. An unsized image, a full-resolution request, or `priority` on something below the fold is a finding. Only the first screen's image is `priority`.
+- **Images** go through the `Photo` component with the `src` and `srcSet` from `mediaImage(...)`, a sized parent, and a `sizes` value that matches the layout. An unsized image, a full-resolution request, a request to `/_next/image`, or `priority` on something below the fold is a finding. Only the first screen's image is `priority`.
 - **Layout shift**: content that loads late reserves its space.
 - **Client bundle**: a new dependency in a client component says what it costs. Expect a dynamic import for anything heavy that one page uses, and nothing from `sanity` or the Studio in a public page's bundle. When the diff adds a dependency or a heavy component, the PR shows the `pnpm run analyze` figure before and after, or the review takes it.
 - **Scroll and animation**: transforms and opacity, not layout properties; one frame loop; no per-frame React state for values a ref can hold; listeners are passive.

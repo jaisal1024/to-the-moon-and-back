@@ -3,7 +3,7 @@
  *
  *   pnpm run seed               # no-op when content already exists
  *
- * Seeds collections and posts independently, each only when that collection is empty.
+ * Seeds collections, posts and the site photos independently, each only when it is empty.
  * Images are generated placeholders, so no network or Sanity access is needed.
  * For real content locally, use `pnpm run migrate:sanity` instead.
  */
@@ -85,6 +85,43 @@ async function seedCollections(payload: Payload, dir: string) {
   }
 }
 
+/** Fills the "Site photos" global with placeholders in the shapes the pages expect. */
+async function seedSitePhotos(payload: Payload, dir: string) {
+  const upload = async (slug: string, color: string) => {
+    const media = await payload.create({
+      collection: 'media',
+      data: { alt: `Seed ${slug}` },
+      filePath: await placeholder(dir, `seed-${slug}`, color, slug),
+      context: context(),
+    });
+    return media.id;
+  };
+  await payload.updateGlobal({
+    slug: 'site-photos',
+    data: {
+      portrait: await upload('portrait', '#386641'),
+      aboutPhotos: [
+        await upload('about-1', '#7f5539'),
+        await upload('about-2', '#1d7874'),
+        await upload('about-3', '#e09f3e'),
+        await upload('about-4', '#540b0e'),
+      ],
+      notFoundPhoto: await upload('not-found', '#99582a'),
+    },
+    context: context(),
+  });
+  console.log('Seeded the site photos');
+}
+
+async function withTempDir(run: (dir: string) => Promise<void>) {
+  const dir = await mkdtemp(path.join(tmpdir(), 'payload-seed-'));
+  try {
+    await run(dir);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 const span = (text: string, marks: string[] = []) => ({ _type: 'span' as const, text, marks });
 
 // Exercises every node the blog renderer handles: headings, links, inline code, lists, code blocks.
@@ -131,13 +168,12 @@ async function main() {
   if (collections.totalDocs > 0) {
     console.log(`Database already has ${collections.totalDocs} collections; skipping collections.`);
   } else {
-    const dir = await mkdtemp(path.join(tmpdir(), 'payload-seed-'));
-    try {
-      await seedCollections(payload, dir);
-    } finally {
-      await rm(dir, { recursive: true, force: true });
-    }
+    await withTempDir((dir) => seedCollections(payload, dir));
   }
+
+  const { portrait } = await payload.findGlobal({ slug: 'site-photos', depth: 0 });
+  if (portrait) console.log('The site photos are already set; skipping them.');
+  else await withTempDir((dir) => seedSitePhotos(payload, dir));
 
   const posts = await payload.count({ collection: 'posts' });
   if (posts.totalDocs > 0) {

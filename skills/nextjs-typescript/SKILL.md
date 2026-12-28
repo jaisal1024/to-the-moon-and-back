@@ -113,10 +113,10 @@ Include a `console.log` at the start of each `getStaticProps` call identifying t
 
 ### Image Priority
 
-Use `priority` prop on `next/image` for above-the-fold images (first 2 in a grid):
+Render photos with `Photo` (`src/components/site/Photo.tsx`), not `next/image`. Set `priority` only on the first screen's photo:
 
 ```tsx
-<Image priority={index < 2} ... />
+<Photo priority={index === 0} ... />
 ```
 
 ### Server-Side Data for Client Components

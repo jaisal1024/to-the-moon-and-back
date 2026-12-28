@@ -1,10 +1,11 @@
 'use client';
 
 import { clsx } from 'clsx';
-import Image from 'next/image';
 import Link from 'next/link';
 import posthog from 'posthog-js';
 import React, { useEffect, useId, useRef, useState } from 'react';
+import type { SitePhoto, SitePhotos } from 'src/cms/sitePhotos';
+import Photo, { type PhotoSource } from 'src/components/site/Photo';
 import shell from 'src/components/site/site.module.css';
 import { clamp } from 'src/utils/math';
 import { usePrefersReducedMotion } from 'src/utils/usePrefersReducedMotion';
@@ -15,8 +16,16 @@ import SlotMachine from './slots/SlotMachine';
 export type AboutCollection = {
   title: string;
   href: string;
-  photo?: string;
+  photo?: PhotoSource;
 };
+
+// Alternating wide and narrow, one per photo of the grid.
+const GRID = [
+  { span: styles.w8, sizes: '(max-width: 720px) 92vw, 64vw' },
+  { span: styles.w4, sizes: '(max-width: 720px) 46vw, 32vw' },
+  { span: styles.w7, sizes: '(max-width: 720px) 92vw, 56vw' },
+  { span: styles.w5, sizes: '(max-width: 720px) 46vw, 40vw' },
+];
 
 const ROLES = ['engineering manager', 'photographer', 'technical leader', 'product thinker', 'data lover'];
 const HOBBIES = ['surf', 'read', 'learn spanish'];
@@ -106,7 +115,14 @@ function Words({ text }: { text: string }) {
   );
 }
 
-export default function About({ collections }: { collections: AboutCollection[] }) {
+type AboutProps = {
+  collections: AboutCollection[];
+  portrait: SitePhotos['portrait'];
+  /** The photo grid: up to four, in order. */
+  photos: SitePhoto[];
+};
+
+export default function About({ collections, portrait, photos }: AboutProps) {
   const gradientId = useId();
   // WCAG 2.2.2: the rotating words need a way to pause them. The control only appears when they rotate.
   const [paused, setPaused] = useState(false);
@@ -292,13 +308,7 @@ export default function About({ collections }: { collections: AboutCollection[] 
           </div>
           <div ref={portraitRef} className={clsx(shell.frame, styles.portrait)}>
             <div className={shell.inner}>
-              <Image
-                src="/images/me.png"
-                alt="Picture of the author"
-                fill
-                preload
-                sizes="(max-width: 720px) 92vw, 27vw"
-              />
+              {portrait && <Photo photo={portrait} alt={portrait.alt} priority sizes="(max-width: 720px) 92vw, 27vw" />}
             </div>
           </div>
         </div>
@@ -319,15 +329,10 @@ export default function About({ collections }: { collections: AboutCollection[] 
         <p ref={sayARef} className={styles.say}>
           <Words text="I live in New York City." />
         </p>
-        {[
-          { src: '/images/about/surfer.jpg', span: styles.w8, sizes: '(max-width: 720px) 92vw, 64vw' },
-          { src: '/images/about/arches.jpg', span: styles.w4, sizes: '(max-width: 720px) 46vw, 32vw' },
-          { src: '/images/about/coast.jpg', span: styles.w7, sizes: '(max-width: 720px) 92vw, 56vw' },
-          { src: '/images/about/palms.jpg', span: styles.w5, sizes: '(max-width: 720px) 46vw, 40vw' },
-        ].map((photo) => (
-          <div key={photo.src} className={clsx(shell.frame, photo.span)}>
+        {GRID.slice(0, photos.length).map(({ span, sizes }, i) => (
+          <div key={photos[i]!.src} className={clsx(shell.frame, span)}>
             <div className={shell.inner} data-grow>
-              <Image src={photo.src} alt="" fill sizes={photo.sizes} />
+              <Photo photo={photos[i]!} alt={photos[i]!.alt} sizes={sizes} />
             </div>
           </div>
         ))}
@@ -361,9 +366,7 @@ export default function About({ collections }: { collections: AboutCollection[] 
                   →
                 </span>
                 <span className={styles.thumb}>
-                  {collection.photo && (
-                    <Image src={collection.photo} alt="" fill sizes="(max-width: 720px) 30vw, 21vw" />
-                  )}
+                  {collection.photo && <Photo photo={collection.photo} alt="" sizes="(max-width: 720px) 30vw, 21vw" />}
                 </span>
               </Link>
             ))}

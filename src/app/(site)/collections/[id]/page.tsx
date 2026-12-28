@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getCollectionBySlug, listCollections, listCollectionSlugs } from 'src/cms/collections';
-import { mediaSource } from 'src/cms/media';
+import { mediaImage } from 'src/cms/media';
 import SitePage from 'src/components/site/SitePage';
 
 import Collection, { type CollectionPhoto, type NextCollection } from './Collection';
@@ -40,13 +40,14 @@ async function getNextCollection(id: string): Promise<NextCollection | undefined
     if (index < 0 || all.length < 2) return undefined;
     const nextIndex = (index + 1) % all.length;
     const next = all[nextIndex];
+    const cover = mediaImage(next.photos?.[0]?.photo);
     return {
       number: String(nextIndex + 1).padStart(2, '0'),
       title: next.title,
       href: `/collections/${next.slug}`,
       location: next.location ?? undefined,
       date: next.date ?? undefined,
-      cover: mediaSource(next.photos?.[0]?.photo, 'w1600')?.src,
+      cover: cover ? { src: cover.src, srcSet: cover.srcSet } : undefined,
     };
   } catch (err) {
     console.error('Failed to load the next collection', err);
@@ -68,15 +69,16 @@ export default async function CollectionPage({ params }: Props) {
 
   // Plain props: the page component knows nothing about the CMS.
   const photos: CollectionPhoto[] = (collection.photos ?? []).flatMap((shot) => {
-    const source = mediaSource(shot.photo, 'w2560');
-    if (!source) return [];
+    const image = mediaImage(shot.photo);
+    if (!image) return [];
     return [
       {
-        src: source.src,
+        src: image.src,
+        srcSet: image.srcSet,
         title: shot.title?.trim() ?? '',
-        width: source.width ?? 3,
-        height: source.height ?? 2,
-        blurDataURL: source.blurDataURL,
+        width: image.width ?? 3,
+        height: image.height ?? 2,
+        blurDataURL: image.blurDataURL,
       },
     ];
   });

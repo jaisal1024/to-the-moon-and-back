@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import About from './About';
 
 test('renders the intro, statements and links', () => {
-  render(<About collections={[]} />);
+  render(<About collections={[]} portrait={null} photos={[]} />);
 
   expect(screen.getByTestId('about-heading')).toHaveTextContent("Hi, I'm Jaisal.");
   expect(screen.getByText('engineering manager')).toBeInTheDocument();
@@ -21,7 +21,7 @@ test('renders the intro, statements and links', () => {
 });
 
 test('says what to reach out about and what not to', () => {
-  render(<About collections={[]} />);
+  render(<About collections={[]} portrait={null} photos={[]} />);
 
   expect(screen.getByText('Reach out about')).toBeInTheDocument();
   for (const topic of ['advising', 'angel investing', 'open source contributing']) {
@@ -38,6 +38,8 @@ test('says what to reach out about and what not to', () => {
 test('lists collections in order with links', () => {
   render(
     <About
+      portrait={null}
+      photos={[]}
       collections={[
         { title: 'Cuba', href: '/collections/cuba-a' },
         { title: 'Nica 1', href: '/collections/nica-1' },
@@ -58,7 +60,7 @@ afterEach(() => {
 
 test('the roles rotate on their own', () => {
   vi.useFakeTimers();
-  render(<About collections={[]} />);
+  render(<About collections={[]} portrait={null} photos={[]} />);
 
   expect(screen.getByText('engineering manager')).toBeInTheDocument();
   act(() => vi.advanceTimersByTime(2400 + 300));
@@ -67,7 +69,7 @@ test('the roles rotate on their own', () => {
 
 test('a pointer over the line holds the current role', () => {
   vi.useFakeTimers();
-  render(<About collections={[]} />);
+  render(<About collections={[]} portrait={null} photos={[]} />);
   const role = screen.getByText('engineering manager');
 
   fireEvent.pointerEnter(role.parentElement!);
@@ -90,7 +92,7 @@ test('the roles stay put under reduced motion', () => {
       removeEventListener: () => {},
     })),
   );
-  render(<About collections={[]} />);
+  render(<About collections={[]} portrait={null} photos={[]} />);
 
   act(() => vi.advanceTimersByTime(10000));
   expect(screen.getByText('engineering manager')).toBeInTheDocument();
@@ -99,7 +101,7 @@ test('the roles stay put under reduced motion', () => {
 
 test('the Pause control stops the rotating words and Play starts them again', () => {
   vi.useFakeTimers();
-  render(<About collections={[]} />);
+  render(<About collections={[]} portrait={null} photos={[]} />);
 
   fireEvent.click(screen.getByRole('button', { name: 'Pause the rotating words' }));
   act(() => vi.advanceTimersByTime(10000));
@@ -113,7 +115,7 @@ test('the Pause control stops the rotating words and Play starts them again', ()
 
 test('pressing Pause during a fade leaves the role visible', () => {
   vi.useFakeTimers();
-  render(<About collections={[]} />);
+  render(<About collections={[]} portrait={null} photos={[]} />);
   const role = screen.getByText('engineering manager');
 
   act(() => vi.advanceTimersByTime(2400 + 100));
@@ -121,4 +123,12 @@ test('pressing Pause during a fade leaves the role visible', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Pause the rotating words' }));
   act(() => vi.advanceTimersByTime(10000));
   expect(role.className).not.toMatch(/(^|[\s_])out(_|\s|$)/);
+});
+
+test('shows the portrait and as many grid photos as the CMS has, in order', () => {
+  const photo = (name: string) => ({ src: `/${name}.webp`, alt: name });
+  render(<About collections={[]} portrait={photo('me')} photos={['a', 'b', 'c'].map(photo)} />);
+
+  const names = [...document.querySelectorAll('img')].map((img) => img.alt);
+  expect(names).toEqual(['me', 'a', 'b', 'c']);
 });

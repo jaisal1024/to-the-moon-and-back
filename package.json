@@ -34,7 +34,7 @@
     "migrate:create": "payload migrate:create",
     "migrate:if-configured": "if [ -n \"$DATABASE_URL\" ]; then payload migrate; else echo 'DATABASE_URL not set, skipping payload migrate'; fi",
     "backfill": "payload run scripts/backfill.ts --",
-    "backfill:require": "if [ \"$VERCEL_ENV\" = production ]; then pnpm run backfill --require 20261229_000000_sanity_photos 20261229_000100_sanity_content; fi",
+    "backfill:require": "if [ \"$VERCEL_ENV\" = production ]; then pnpm run backfill --require 20261229_000000_sanity_photos 20261229_000100_sanity_content 20261229_000200_site_photos; fi",
     "migrate:sanity": "payload run scripts/migrate-from-sanity.ts --",
     "seed": "payload run scripts/seed.ts --"
   },

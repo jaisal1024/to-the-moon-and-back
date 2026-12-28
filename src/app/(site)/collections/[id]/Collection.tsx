@@ -1,21 +1,18 @@
 'use client';
 
 import { clsx } from 'clsx';
-import Image from 'next/image';
 import Link from 'next/link';
 import React, { useEffect, useMemo, useRef } from 'react';
+import Photo, { type PhotoSource } from 'src/components/site/Photo';
 import shell from 'src/components/site/site.module.css';
 
 import styles from './collection.module.css';
 import { aspect, formatMonth, groupPhotos, type Row } from './rows';
 
-export type CollectionPhoto = {
-  src: string;
+export type CollectionPhoto = PhotoSource & {
   title: string;
   width: number;
   height: number;
-  /** Tiny inline preview shown while the photo loads. */
-  blurDataURL?: string;
 };
 
 export type NextCollection = {
@@ -24,7 +21,7 @@ export type NextCollection = {
   href: string;
   location?: string;
   date?: string;
-  cover?: string;
+  cover?: PhotoSource;
 };
 
 export type CollectionProps = {
@@ -74,14 +71,7 @@ function Plate({
     <figure className={styles.shot} style={{ '--ar': aspect(photo).toFixed(4) } as React.CSSProperties}>
       <div className={clsx(shell.frame, styles.plate)}>
         <div className={styles.plateInner} data-grow>
-          <Image
-            src={photo.src}
-            alt={photo.title}
-            fill
-            sizes={sizes}
-            preload={index === 0}
-            {...(photo.blurDataURL ? { placeholder: 'blur', blurDataURL: photo.blurDataURL } : {})}
-          />
+          <Photo photo={photo} alt={photo.title} sizes={sizes} priority={index === 0} />
         </div>
       </div>
       <figcaption className={styles.cap}>
@@ -271,7 +261,7 @@ export default function Collection({ title, description, location, date, photos,
               →
             </span>
             <span className={styles.thumb}>
-              {next.cover && <Image src={next.cover} alt="" fill sizes={`(max-width: ${MOBILE_MAX}px) 100vw, 32vw`} />}
+              {next.cover && <Photo photo={next.cover} alt="" sizes={`(max-width: ${MOBILE_MAX}px) 100vw, 32vw`} />}
             </span>
           </Link>
         </section>

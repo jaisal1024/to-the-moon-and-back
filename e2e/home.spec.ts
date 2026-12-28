@@ -42,6 +42,8 @@ test('unknown pages show the not found page', async ({ page }) => {
   const response = await page.goto('/this-page-does-not-exist');
   expect(response?.status()).toBe(404);
   await expect(page.getByTestId('not-found-heading')).toBeVisible();
+  // The photo comes from the "Site photos" global.
+  await expect(page.getByRole('img', { name: 'Seed not-found' })).toBeVisible();
 });
 
 test('top bar steps aside while scrolling down and returns on scroll up', async ({ page }) => {

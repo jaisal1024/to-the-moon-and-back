@@ -39,8 +39,25 @@ test('the about page lists collections', async ({ page }) => {
   await expect(page.locator('a[href^="/collections/"]').first()).toBeAttached();
 });
 
+test('photos are stored files, never resized by the image optimizer', async ({ page }) => {
+  for (const path of ['/', '/about', '/collections/seed-coast']) {
+    await page.goto(path);
+    const images = page.locator('main img');
+    await expect(images.first()).toBeVisible();
+    for (const img of await images.all()) {
+      const name = `${path} ${await img.getAttribute('src')}`;
+      // Lazy photos only load near the viewport.
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth), { message: name })
+        .toBeGreaterThan(0);
+      expect(await img.evaluate((el: HTMLImageElement) => el.src + el.srcset), name).not.toContain('/_next/image');
+    }
+  }
+});
+
 test('photos ship a blur placeholder in the server HTML', async ({ request }) => {
-  // next/image inlines the stored placeholder, so a preview paints before the photo downloads.
+  // The stored placeholder is inlined, so a preview paints before the photo downloads.
   for (const path of ['/', '/collections/seed-coast']) {
     const html = await (await request.get(path)).text();
     expect(html, path).toContain('data:image/webp;base64,');

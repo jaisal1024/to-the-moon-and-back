@@ -83,7 +83,8 @@ is the Payload admin at `/admin`.
 Content model (`src/collections/Collections.ts`, `Media.ts`): a collection has
 title, slug, description, date, location, and `photos[]`. Each photo row is a
 title plus a `media` upload. Media files live in Vercel Blob with generated
-WebP widths (`w400` to `w2560`) and are served through `next/image`.
+WebP widths (`w400` to `w2560`) and are served directly, without Vercel's image
+optimizer.
 
 ## Blog
 

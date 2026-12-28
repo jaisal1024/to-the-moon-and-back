@@ -13,7 +13,7 @@
 | CMS            | **Payload CMS**                        | Content models, admin UI at `/admin`, Local API, drafts, hooks                                                                     |
 | Database       | **Neon Postgres** (Vercel Marketplace) | Content storage via `@payloadcms/db-postgres` (node-postgres `pg`); one Neon branch per environment, Postgres 18 in Docker locally |
 | Media storage  | **Vercel Blob**                        | Original photos and generated sizes via `@payloadcms/storage-vercel-blob`                                                          |
-| Image pipeline | **sharp** + `next/image`               | Payload generates responsive sizes at upload; Next optimizes on demand                                                             |
+| Image pipeline | **sharp** + plain `<img srcset>`       | Payload generates every width at upload; the browser picks one, and nothing is resized on request                                  |
 | Rich text      | **Lexical**                            | Blog post bodies with a custom `Code` block                                                                                        |
 | UI             | **CSS modules**                        | Shared design system in `src/components/site/`; MUI and Tailwind remain only for `Providers`                                       |
 | Deployment     | **Vercel**                             | Single deployment serves site, admin, and Payload REST API                                                                         |
@@ -71,7 +71,7 @@ Defined in `src/collections/` and registered in `payload.config.ts`.
 | ------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------- |
 | `alt`                                | text | Required                                                                                                      |
 | `url`, `width`, `height`, `mimeType` | auto | Set by Payload on upload                                                                                      |
-| `sizes`                              | auto | Seven WebP widths, `w400` to `w2560`, `fit: inside`                                                           |
+| `sizes`                              | auto | WebP at 400, 640, 960, 1280, 1600, 1920 and 2560 px wide (`w400` to `w2560`), `fit: inside`                   |
 | `blurDataUrl`                        | text | Hidden. A 16px WebP data URL set by `generateBlurPlaceholder` on upload; null when sharp cannot read the file |
 
 Files live in Vercel Blob and are public. Media documents are readable by signed-in admins and the site's Local API reads; anonymous REST/GraphQL listing is blocked so photos attached to unpublished drafts cannot be enumerated. Replacing or deleting a photo revalidates the site layout. Admin-only write.
@@ -99,6 +99,14 @@ Drafts enabled. `defaultSort: '-createdAt'`. The former `shot` document type no 
 | `body`        | richText | Lexical: h2/h3, bold, italic, inline code, link, and a `Code` block (`language`, `code`) |
 
 Drafts enabled.
+
+### `site-photos` (global)
+
+`portrait`, `aboutPhotos` (up to four, in grid order) and `notFoundPhoto`, each an upload relation to `media`. Saving it revalidates the whole site.
+
+### `backfills`
+
+The ledger of one-off data changes in `src/backfills`: what ran, when, and any error. Read-only in the admin. See `src/backfills/README.md`.
 
 ### `users` (auth collection)
 
@@ -150,10 +158,10 @@ Hooks honor `context.skipRevalidate` so bulk imports do not trigger thousands of
 ## Images
 
 1. Author uploads an original to `media`. Payload stores it in Vercel Blob and generates seven WebP widths with sharp, plus a 16px blur placeholder stored on the document.
-2. Pages call `mediaSource(media, size)` and pass the blob URL plus intrinsic `width`/`height` to their components as plain props; the components render them with `next/image` and a `sizes` hint so it can serve smaller variants.
-3. Vercel's image optimizer serves the final format and resolution. The Blob hostname is allowed in `next.config.mjs` `remotePatterns`. Files are served straight from Blob, not proxied through Payload's API.
+2. Pages call `mediaImage(media)` and pass `src`, `srcSet`, and the original `width`/`height` to their components as plain props; the `Photo` component renders an `<img>` with a `sizes` hint so the browser picks the smallest file that fits.
+3. Files are served straight from Blob, not proxied through Payload's API and not through Vercel's image optimizer, which is metered per view. `images.unoptimized` in `next.config.mjs` keeps any later `next/image` off it too.
 
-Originals are retained, so sizes can be regenerated if the size set changes.
+Originals are retained, so a backfill can regenerate the sizes if the set changes.
 
 ---
 
@@ -162,6 +170,7 @@ Originals are retained, so sizes can be regenerated if the size set changes.
 ```bash
 pnpm run build
   → payload migrate          # only when DATABASE_URL is set; applies src/migrations/
+  → backfill:require         # production only; stops if the content has not been loaded
   → next build               # SSG; reads Neon for generateStaticParams
 ```
 
@@ -211,7 +220,7 @@ Validated in `src/env.schema.ts`.
 | `src/migrations/*`      | Generated SQL migrations, committed                                   |
 | `src/payload-types.ts`  | Generated types, committed                                            |
 | `src/cms/*`             | Typed data-access layer used by pages                                 |
-| `next.config.mjs`       | `withPayload(...)`, Blob `remotePatterns`, `globalNotFound`           |
+| `next.config.mjs`       | `withPayload(...)`, `images.unoptimized`, `globalNotFound`            |
 | `src/env.schema.ts`     | Env validation                                                        |
 | `docker-compose.yml`    | Local `postgres:18` and Vercel Blob emulator for `pnpm run dev-local` |
 
