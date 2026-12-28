@@ -99,6 +99,10 @@ Drafts enabled. `defaultSort: '-createdAt'`. The former `shot` document type no 
 
 Drafts enabled.
 
+### `site-photos` (global)
+
+`portrait`, `aboutPhotos` (up to four, in grid order) and `notFoundPhoto`, each an upload relation to `media`. Saving it revalidates the whole site.
+
 ### `users` (auth collection)
 
 Single admin account. Only used to log in to `/admin`.

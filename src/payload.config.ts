@@ -13,6 +13,7 @@ import { Collections } from './collections/Collections';
 import { Media } from './collections/Media';
 import { Posts } from './collections/Posts';
 import { Users } from './collections/Users';
+import { SitePhotos } from './globals/SitePhotos';
 import { logDroppedConnections } from './utils/logDroppedConnections';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -25,6 +26,7 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, Collections, Posts, Backfills],
+  globals: [SitePhotos],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
