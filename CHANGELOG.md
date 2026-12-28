@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.4](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.6.3...v1.6.4) (2026-12-28)
+
+
+### Bug Fixes
+
+* **about:** show the photos in Safari ([#82](https://github.com/jaisal1024/to-the-moon-and-back/issues/82)) ([38e1051](https://github.com/jaisal1024/to-the-moon-and-back/commit/38e1051a5960539a53e65f600eca88b5e52f7059))
+
 ## [1.6.3](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.6.2...v1.6.3) (2026-12-20)
 
 
