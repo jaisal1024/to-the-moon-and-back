@@ -155,6 +155,7 @@ export interface Media {
   id: number;
   sanityId?: string | null;
   alt: string;
+  blurDataUrl?: string | null;
   prefix?: string | null;
   _objectKey?: string | null;
   updatedAt: string;
@@ -169,7 +170,7 @@ export interface Media {
   focalX?: number | null;
   focalY?: number | null;
   sizes?: {
-    thumbnail?: {
+    w400?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -177,7 +178,7 @@ export interface Media {
       filesize?: number | null;
       filename?: string | null;
     };
-    card?: {
+    w640?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -185,7 +186,7 @@ export interface Media {
       filesize?: number | null;
       filename?: string | null;
     };
-    large?: {
+    w960?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -193,7 +194,31 @@ export interface Media {
       filesize?: number | null;
       filename?: string | null;
     };
-    xl?: {
+    w1280?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    w1600?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    w1920?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    w2560?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -375,6 +400,7 @@ export interface UsersSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   sanityId?: T;
   alt?: T;
+  blurDataUrl?: T;
   prefix?: T;
   _objectKey?: T;
   updatedAt?: T;
@@ -391,7 +417,7 @@ export interface MediaSelect<T extends boolean = true> {
   sizes?:
     | T
     | {
-        thumbnail?:
+        w400?:
           | T
           | {
               url?: T;
@@ -401,7 +427,7 @@ export interface MediaSelect<T extends boolean = true> {
               filesize?: T;
               filename?: T;
             };
-        card?:
+        w640?:
           | T
           | {
               url?: T;
@@ -411,7 +437,7 @@ export interface MediaSelect<T extends boolean = true> {
               filesize?: T;
               filename?: T;
             };
-        large?:
+        w960?:
           | T
           | {
               url?: T;
@@ -421,7 +447,37 @@ export interface MediaSelect<T extends boolean = true> {
               filesize?: T;
               filename?: T;
             };
-        xl?:
+        w1280?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        w1600?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        w1920?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        w2560?:
           | T
           | {
               url?: T;
