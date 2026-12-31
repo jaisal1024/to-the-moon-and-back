@@ -1,5 +1,5 @@
 /**
- * Refuses migration runs whose database and Blob store do not belong together, so
+ * Refuses imports and backfills whose database and Blob store do not belong together, so
  * media rows never point at files that live somewhere else. Each Vercel environment
  * pairs one Neon branch with its own Blob store; locally both are Docker containers.
  */

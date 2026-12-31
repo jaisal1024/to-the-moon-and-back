@@ -168,6 +168,8 @@ pnpm run build
 
 Schema changes follow: edit `src/collections/*` → `pnpm run generate` → `pnpm run migrate:create` → commit the migration. Production never uses Payload's `push` mode.
 
+Data changes are separate from schema changes: they are backfills in `src/backfills`, recorded in the read-only `backfills` collection. The `backfills` job in `deploy-release.yml` runs them by calling `POST /api/backfills` after a deploy until they are done. See `src/backfills/README.md`.
+
 Deployment is unchanged: merge to `main` triggers a Vercel build. Payload connects with the plain `pg` driver via `@payloadcms/db-postgres`; nothing Neon-specific is in the code. The Neon Vercel integration injects `DATABASE_URL` (pooled) per Vercel environment: Production points at the Neon `production` branch, Preview at `development`. CI does not use Neon: each job runs a `postgres:18` service container and points `DATABASE_URL` at it. Locally and in Claude Code cloud sessions, `pnpm run dev-local` starts a `postgres:18` container from `docker-compose.yml` (the newest major Neon supports) and then the dev server.
 
 ---
@@ -182,7 +184,7 @@ Validated in `src/env.schema.ts`.
 | `PAYLOAD_SECRET`                  | server | Signs admin sessions. Never exposed to the client.                                |
 | `BLOB_READ_WRITE_TOKEN`           | server | Vercel Blob access for uploads                                                    |
 | `NEXT_PUBLIC_SERVER_URL`          | public | Absolute origin used by Payload for admin links                                   |
-| `REVALIDATE_SECRET`               | server | Auth for `/api/revalidateRoute`                                                   |
+| `REVALIDATE_SECRET`               | server | Auth for `/api/revalidateRoute` and `/api/backfills`                              |
 | `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` | public | Unchanged                                                                         |
 
 All `NEXT_PUBLIC_SANITY_*`, `SANITY_API_TOKEN`, and `SANITY_WEBHOOK_SECRET` variables are removed.
