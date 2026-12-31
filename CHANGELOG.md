@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.7.1...v1.8.0) (2026-12-31)
+
+
+### Features
+
+* add a ledger for one-off data backfills ([#84](https://github.com/jaisal1024/to-the-moon-and-back/issues/84)) ([f5d8d52](https://github.com/jaisal1024/to-the-moon-and-back/commit/f5d8d52a589c5e13a855ed94cdca2b8ed523f9d5))
+* generate final photo sizes and blur placeholders at upload ([#86](https://github.com/jaisal1024/to-the-moon-and-back/issues/86)) ([a2072b6](https://github.com/jaisal1024/to-the-moon-and-back/commit/a2072b62c0354cf522f6866f8be90159be0d9ad4))
+
 ## [1.7.1](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.7.0...v1.7.1) (2026-12-31)
 
 
