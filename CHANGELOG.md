@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.7.0](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.6.4...v1.7.0) (2026-12-31)
+
+
+### Features
+
+* add Payload blog posts collection with Lexical rich text ([#28](https://github.com/jaisal1024/to-the-moon-and-back/issues/28)) ([9601b21](https://github.com/jaisal1024/to-the-moon-and-back/commit/9601b2134ea30d9c9a30931a5a6cf53a0a40da3d))
+* add Payload collections collection for photo series ([#27](https://github.com/jaisal1024/to-the-moon-and-back/issues/27)) ([07215a7](https://github.com/jaisal1024/to-the-moon-and-back/commit/07215a7469e9d1a43fee4abccc58873a287aebee))
+* add Payload media collection with Vercel Blob storage ([#26](https://github.com/jaisal1024/to-the-moon-and-back/issues/26)) ([e5ae996](https://github.com/jaisal1024/to-the-moon-and-back/commit/e5ae9969bfe1d8cd513221b4d6f3c2eb1416e9e9))
+* add Sanity to Payload content migration script ([#29](https://github.com/jaisal1024/to-the-moon-and-back/issues/29)) ([84dd7be](https://github.com/jaisal1024/to-the-moon-and-back/commit/84dd7be45a402136dd24d65080d729554922620d))
+* scaffold Payload CMS alongside the Sanity site ([#25](https://github.com/jaisal1024/to-the-moon-and-back/issues/25)) ([1cf0137](https://github.com/jaisal1024/to-the-moon-and-back/commit/1cf01377127f5b7280385b1a22643062031b4114))
+
 ## [1.6.4](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.6.3...v1.6.4) (2026-12-28)
 
 
