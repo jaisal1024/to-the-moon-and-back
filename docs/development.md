@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node 26 (`.node-version`) and pnpm 12.9.1 (`package.json` `packageManager`, via corepack)
+- Node 26 (`.node-version`) and pnpm 12.31.0 (`package.json` `packageManager`, via corepack)
 - Docker, for the local Postgres container
 
 ---

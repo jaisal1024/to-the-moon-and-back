@@ -7,7 +7,7 @@ Personal photography portfolio and blog for Jaisal Friedman. Next.js App Router,
 | Tool | Pinned by                       | Version |
 | ---- | ------------------------------- | ------- |
 | Node | `.node-version`                 | 26      |
-| pnpm | `package.json` `packageManager` | 12.9.1  |
+| pnpm | `package.json` `packageManager` | 12.31.0 |
 
 - Install with `pnpm install --frozen-lockfile`. corepack (bundled with Node 26) runs the pnpm version pinned in `package.json`, so a different global pnpm cannot rewrite `pnpm-lock.yaml`.
 - Git worktrees created by the Claude desktop app get a worktree-level `core.hooksPath` pointing at the main checkout's `.husky/_`, so they would run the main checkout's hook files. `pnpm install` runs `prepare`, which removes that override so the worktree runs its own hooks. Until install has run, the main checkout's hooks run instead; they bootstrap from the current checkout, so the result is the same.
