@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.11.0](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.10.0...v1.11.0) (2026-12-31)
+
+
+### Features
+
+* show blur placeholders while photos load ([#64](https://github.com/jaisal1024/to-the-moon-and-back/issues/64)) ([ebbcf42](https://github.com/jaisal1024/to-the-moon-and-back/commit/ebbcf42798df2c34a49bd3e10adbe7071031f0c1))
+
+
+### Bug Fixes
+
+* **deps:** patch Dependabot alerts left after the Payload migration ([#80](https://github.com/jaisal1024/to-the-moon-and-back/issues/80)) ([3976445](https://github.com/jaisal1024/to-the-moon-and-back/commit/39764450bd954e836775bf6a4d40609ebc8079c6))
+
 ## [1.10.0](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.9.0...v1.10.0) (2026-12-31)
 
 
