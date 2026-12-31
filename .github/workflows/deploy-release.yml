@@ -44,22 +44,15 @@ jobs:
               exit 1
             fi
           done
-      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           package-manager-cache: false
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
-      - name: Pull production project settings and environment
+      # Vercel builds it, not this runner: production secrets can only be read by Vercel's own builds.
+      # Waits for the build, and fails if it fails.
+      - name: Build and deploy the release on Vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
-      - name: Build the released version
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel build --prod --token "$VERCEL_TOKEN"
-      - name: Deploy the release to production
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel deploy --prebuilt --prod --token "$VERCEL_TOKEN"
+        run: vercel deploy --prod --yes --token "$VERCEL_TOKEN"
