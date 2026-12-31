@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.8.0...v1.9.0) (2026-12-31)
+
+
+### Features
+
+* load Sanity content and the site's own photos with backfills ([#85](https://github.com/jaisal1024/to-the-moon-and-back/issues/85)) ([6c7ff28](https://github.com/jaisal1024/to-the-moon-and-back/commit/6c7ff28611be268423e6cf16a390e38618e06fd8))
+
 ## [1.8.0](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.7.1...v1.8.0) (2026-12-31)
 
 
