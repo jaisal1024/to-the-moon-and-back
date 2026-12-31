@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.10.0](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.9.0...v1.10.0) (2026-12-31)
+
+
+### Features
+
+* serve photo collections from Payload ([#30](https://github.com/jaisal1024/to-the-moon-and-back/issues/30)) ([fab889f](https://github.com/jaisal1024/to-the-moon-and-back/commit/fab889f91a8fcaf311b82d4142a29b2e9817bb44))
+* serve the blog from Payload ([#31](https://github.com/jaisal1024/to-the-moon-and-back/issues/31)) ([2ce1c8e](https://github.com/jaisal1024/to-the-moon-and-back/commit/2ce1c8e152676a74236a3499cbfea42f950cbf7d))
+
 ## [1.9.0](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.8.0...v1.9.0) (2026-12-31)
 
 
