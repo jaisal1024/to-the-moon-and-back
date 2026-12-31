@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.7.0...v1.7.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **ci:** build releases on Vercel so they can read its secrets ([#90](https://github.com/jaisal1024/to-the-moon-and-back/issues/90)) ([7657efd](https://github.com/jaisal1024/to-the-moon-and-back/commit/7657efd7402ba1f82003df6159a03b261bb52de6))
+
 ## [1.7.0](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.6.4...v1.7.0) (2026-12-31)
 
 
