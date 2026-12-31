@@ -13,6 +13,9 @@ allowBuilds:
   unrs-resolver: false # uses prebuilt optional binaries
 
 overrides:
+  # A fallback for systems without a native Vercel CLI build. macOS, Linux and Windows never install it, but it
+  # would bring its vulnerable dependencies into the lockfile.
+  vercel>@vercel/cli-support: '-'
   fsevents: 2.3.3
   minimatch@^3.0.4: 3.1.5
   minimatch@^3.0.5: 3.1.5

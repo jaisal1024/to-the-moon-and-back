@@ -27,7 +27,7 @@ Use **Run workflow** on `main` to retry after correcting configuration or access
 
 ## Production deployments
 
-Vercel production deployment follows a published, non-prerelease GitHub release. **Deploy release to Vercel** checks out that release's immutable `vMAJOR.MINOR.PATCH` tag, checks that it matches `version.txt` and belongs to `main` history, then uploads the source with `vercel deploy --prod`. Vercel builds it, because variables stored there as Secrets cannot be read outside its own builds. The job waits for that build and fails if it fails; the live site keeps running the previous version. Deployments are serialized and use the existing GitHub `production` environment protections. A missing credential or invalid release source fails before deployment.
+Vercel production deployment follows a published, non-prerelease GitHub release. **Deploy release to Vercel** checks out that release's immutable `vMAJOR.MINOR.PATCH` tag, checks that it matches `version.txt` and belongs to `main` history, then uploads the source with `vercel deploy --prod`, using the Vercel CLI version in `pnpm-lock.yaml`. Vercel builds it, because variables stored there as Secrets cannot be read outside its own builds. The job waits for that build and fails if it fails; the live site keeps running the previous version. Deployments are serialized and use the existing GitHub `production` environment protections. A missing credential or invalid release source fails before deployment.
 
 `vercel.json` disables automatic Git deployments from `main`. Other branches retain their existing Vercel previews. Merging a PR does not deploy production; the release App's published release triggers it. These routing changes take effect when this configuration is merged.
 

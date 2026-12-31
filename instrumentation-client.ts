@@ -8,6 +8,9 @@ const missingConfigurationVariable = !projectToken
     ? 'NEXT_PUBLIC_POSTHOG_HOST'
     : null;
 
+// Analytics is for the public site. The admin has its own root layout, so entering it always reloads this file.
+const isAdmin = /^\/admin(\/|$)/.test(window.location.pathname);
+
 if (missingConfigurationVariable) {
   if (process.env.NODE_ENV !== 'production') {
     console.error(
@@ -16,7 +19,7 @@ if (missingConfigurationVariable) {
       ),
     );
   }
-} else {
+} else if (!isAdmin) {
   posthog.init(projectToken, {
     api_host: host,
     defaults: '2026-01-30',
