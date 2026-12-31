@@ -93,8 +93,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-photos': SitePhoto;
+  };
+  globalsSelect: {
+    'site-photos': SitePhotosSelect<false> | SitePhotosSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -622,6 +626,36 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-photos".
+ */
+export interface SitePhoto {
+  id: number;
+  /**
+   * Top of the about page.
+   */
+  portrait?: (number | null) | Media;
+  /**
+   * The about page grid, in order: wide, narrow, wide, narrow.
+   */
+  aboutPhotos?: (number | Media)[] | null;
+  notFoundPhoto?: (number | null) | Media;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-photos_select".
+ */
+export interface SitePhotosSelect<T extends boolean = true> {
+  portrait?: T;
+  aboutPhotos?: T;
+  notFoundPhoto?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

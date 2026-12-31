@@ -6,6 +6,7 @@ import * as migration_20261005_223616_sanity_ids from './20261005_223616_sanity_
 import * as migration_20261112_045037_blur_placeholder from './20261112_045037_blur_placeholder';
 import * as migration_20261228_182150_image_ladder from './20261228_182150_image_ladder';
 import * as migration_20261228_182438_backfill_ledger from './20261228_182438_backfill_ledger';
+import * as migration_20261228_182626_site_photos from './20261228_182626_site_photos';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261228_182438_backfill_ledger.up,
     down: migration_20261228_182438_backfill_ledger.down,
-    name: '20261228_182438_backfill_ledger'
+    name: '20261228_182438_backfill_ledger',
+  },
+  {
+    up: migration_20261228_182626_site_photos.up,
+    down: migration_20261228_182626_site_photos.down,
+    name: '20261228_182626_site_photos'
   },
 ];

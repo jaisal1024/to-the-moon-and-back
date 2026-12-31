@@ -6,9 +6,9 @@
  * Node shapes mirror Payload's own Markdown converter output.
  */
 
-export type PortableTextSpan = { _type: 'span'; text: string; marks?: string[] };
-export type PortableTextMarkDef = { _key: string; _type: string; href?: string };
-export type PortableTextBlock = {
+type PortableTextSpan = { _type: 'span'; text: string; marks?: string[] };
+type PortableTextMarkDef = { _key: string; _type: string; href?: string };
+type PortableTextBlock = {
   _type: 'block';
   _key?: string;
   style?: string;
@@ -17,7 +17,7 @@ export type PortableTextBlock = {
   children: PortableTextSpan[];
   markDefs?: PortableTextMarkDef[];
 };
-export type PortableTextCode = {
+type PortableTextCode = {
   _type: 'codeBlock' | 'code';
   _key?: string;
   code?: string;

@@ -152,7 +152,9 @@ Delete `apollo-client.ts`, `codegen.ts`, `src/queries/`, `src/gql/`, `src/utils/
 4. **Posts.** Convert Portable Text to Lexical JSON with a small purpose-built mapper rather than a generic HTML round trip, because the mark set is tiny: `normal/h2/h3` styles, `strong/em/code` marks, `link` markDefs, and the `codeBlock` custom type. Each `block` becomes a `paragraph` or `heading` node, marks become Lexical `format` bitmask flags, links become `link` nodes, and `codeBlock` becomes a `block` node with `blockType: 'Code'`.
 5. **Verification.** After the run, print counts (assets, collections, posts, photos per collection) against the Sanity query results, and dump each post body as plain text from both representations and diff them. Spot check in `/admin`.
 
-Run order: development dataset → Neon `development` branch, iterate until the diff is clean, then production dataset → Neon `production` branch during the cutover freeze.
+**Production loads itself.** The `sanity_photos` and `sanity_content` backfills (`src/backfills`) run the same import code on the live site after the release that carries them, while its pages still read Sanity. A third backfill, `site_photos`, fills the `site-photos` global. Backfills only add what is missing and keep edits made in Payload.
+
+`migrate:sanity` is for loading a local database, or for copying Sanity edits made after the backfills ran. It overwrites: running it against production replaces edits made in `/admin` since the import.
 
 ### Phase 5: Remove Sanity and update tooling (half a day)
 
@@ -167,8 +169,8 @@ Run order: development dataset → Neon `development` branch, iterate until the 
 
 ### Phase 6: Cutover
 
-1. Announce a content freeze (one person, so: stop editing in Studio).
-2. Run the migration against the Neon `production` branch. Run the verification diff.
+1. Stop editing in Sanity Studio before publishing the release that carries the backfills. If a photo is added to a collection between the two Sanity backfills, `sanity_content` fails until `pnpm run migrate:sanity --dataset production` is run by hand. Later edits are not copied at all.
+2. Publish that release and wait for its `backfills` job to pass. Check the ledger and the content in `/admin`.
 3. Merge the branch. Vercel build runs `payload migrate` then `next build`. Confirm `/`, `/collections/[slug]`, `/blog`, `/blog/[slug]`, `/admin` on both domains.
 4. Edit one collection in `/admin`, confirm the page updates within seconds without a webhook.
 5. Keep the Sanity project and the export tarball untouched for 30 days, then delete the project and cancel billing. Delete `scripts/migrate-from-sanity.ts` and the `sanityId` fields in a follow-up.
