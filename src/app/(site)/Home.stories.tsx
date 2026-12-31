@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { withSitePage } from '../../.storybook/decorators';
-import { PHOTOS, ratio } from '../../.storybook/fixtures';
+import { withSitePage } from '../../../.storybook/decorators';
+import { PHOTOS, ratio } from '../../../.storybook/fixtures';
 import Home, { type HomeCollection } from './Home';
 
 const COLLECTIONS: HomeCollection[] = [
