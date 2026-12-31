@@ -62,7 +62,8 @@ Docker is available both on local machines and in Claude Code cloud sessions, so
 2. Never point a development or agent session at Neon or a real Blob store; those are only for Vercel deployments.
 3. The admin UI is at http://localhost:3333/admin. Create the first user in the browser; uploads go to the emulator.
 4. For the real site content instead of samples, run `SANITY_DATASET=production pnpm run migrate:sanity` after `dev-local`'s setup.
-5. `pnpm run dev-local:down` stops the containers and keeps their data. `pnpm run dev-local:reset` deletes the database and blob volumes so the next `dev-local` starts fresh.
+5. Claude Code cloud sessions get Node 26, pnpm, the container images and the Playwright browsers from [scripts/cloud-env-setup.sh](scripts/cloud-env-setup.sh). The "To the moon" environment stores a pasted copy, so paste the file into its **Setup script** again after changing it. The environment also needs `cdn.playwright.dev`, `playwright.download.prss.microsoft.com` and `pkg-containers.githubusercontent.com` under **Allowed domains**, and no environment variables: run `cp .env.example .env` in the session. If Docker is not running there, start it with `dockerd > /tmp/dockerd.log 2>&1 &`.
+6. `pnpm run dev-local:down` stops the containers and keeps their data. `pnpm run dev-local:reset` deletes the database and blob volumes so the next `dev-local` starts fresh.
 
 ## Git and pull requests
 
