@@ -22,7 +22,7 @@ TODO:
 
 ## Development
 
-Use Node.js 26 and pnpm 12.9.1 (via corepack), plus Docker for the local database.
+Use Node.js 26 and pnpm 12.31.0 (via corepack), plus Docker for the local database.
 
 ```bash
 pnpm install --frozen-lockfile
