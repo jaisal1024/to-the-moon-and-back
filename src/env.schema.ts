@@ -25,7 +25,10 @@ const envSchema = z.object({
   NEXT_PUBLIC_VERCEL_BLOB_API_URL: optionalUrl,
   STORAGE_VERCEL_BLOB_BASE_URL: optionalUrl,
   // Authenticates POST /api/revalidateRoute (scripts/revalidate.ts) and POST /api/backfills.
-  REVALIDATE_SECRET: optional,
+  // Deployed sites must not run on the public .env.example value or a guessable one.
+  REVALIDATE_SECRET: optional.refine((secret) => !secret || !process.env.VERCEL || secret.length >= 32, {
+    message: 'On Vercel, REVALIDATE_SECRET must be at least 32 characters.',
+  }),
   NEXT_PUBLIC_GOOGLE_ANALYTICS_ID: optional,
   // Read only by scripts/create-admin.ts.
   ADMIN_EMAIL: z.preprocess(blankToUndefined, z.string().email().optional()),

@@ -13,6 +13,7 @@ import { Collections } from './collections/Collections';
 import { Media } from './collections/Media';
 import { Posts } from './collections/Posts';
 import { Users } from './collections/Users';
+import { adminOrigins } from './config/adminOrigins';
 import { env } from './env.schema';
 import { SitePhotos } from './globals/SitePhotos';
 import { logDroppedConnections } from './utils/logDroppedConnections';
@@ -30,6 +31,8 @@ export default buildConfig({
   globals: [SitePhotos],
   editor: lexicalEditor(),
   secret: env.PAYLOAD_SECRET,
+  // Other sites, including other subdomains of ours, cannot send requests with the admin's session.
+  csrf: adminOrigins(process.env),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
