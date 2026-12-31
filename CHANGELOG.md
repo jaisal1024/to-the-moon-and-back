@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.1](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.11.0...v1.11.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* harden admin sessions and the release pipeline ([#96](https://github.com/jaisal1024/to-the-moon-and-back/issues/96)) ([41ac53c](https://github.com/jaisal1024/to-the-moon-and-back/commit/41ac53c625d5994f5e88ca3ac99ddd463c8c7918))
+
 ## [1.11.0](https://github.com/jaisal1024/to-the-moon-and-back/compare/v1.10.0...v1.11.0) (2026-12-31)
 
 
